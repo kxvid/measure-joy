@@ -30,6 +30,7 @@ export function EventTerms() {
           <ul>
             <li>Flight and lodging included ($1,400 value)</li>
             <li>Full day coverage, up to {eventRates.nationwide.hours} hours ($3,500 value)</li>
+            <li>Second host on site for the full day ($1,400 value)</li>
             <li>5 cameras plus backup, with an on site print station ($3,300 value)</li>
             <li>Same night teaser gallery, full gallery next day ($1,400 value)</li>
             <li>Printed photo book and a recap reel for the host ($1,200 value)</li>
