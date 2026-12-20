@@ -10,6 +10,7 @@ export async function updateContent(
     key: string,
     value: any
 ): Promise<{ success: boolean; error?: string }> {
+    if (section === "event") return { success: false, error: "Use the private gallery manager." }
     if (!await checkAdminAccess()) {
         return { success: false, error: "Unauthorized" }
     }
@@ -50,6 +51,7 @@ export async function updateSectionContent(
     section: string,
     entries: Record<string, any>
 ): Promise<{ success: boolean; error?: string }> {
+    if (section === "event") return { success: false, error: "Use the private gallery manager." }
     if (!await checkAdminAccess()) {
         return { success: false, error: "Unauthorized" }
     }

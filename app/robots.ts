@@ -7,6 +7,8 @@ const DISALLOWED = [
     "/admin",
     "/account",
     "/api/",
+    "/gallery/",
+    "/event$",
     "/checkout",
     "/cart",
     "/sign-in",

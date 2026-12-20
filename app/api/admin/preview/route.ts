@@ -54,6 +54,9 @@ export async function POST(req: Request) {
             )
         }
 
+        if ("event" in drafts) {
+            return NextResponse.json({ error: "Manage galleries separately." }, { status: 400 })
+        }
         const payload: DraftsPayload = {
             drafts,
             updatedAt: Date.now(),

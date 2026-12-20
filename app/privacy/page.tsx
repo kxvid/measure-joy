@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <PolicyPage
       title="Privacy Policy"
       path="/privacy"
-      updated="November 9, 2026"
+      updated="December 19, 2026"
     >
       <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">
         <section>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
           <p className="text-muted-foreground mt-2">
             We do not sell your personal information. We share your information
             only with service providers who assist us in operating our business
-            (payment processors, shipping carriers, and form delivery services)
+            (payment processors, shipping carriers, private photo hosting and form delivery services)
             and as required by law.
           </p>
           <p className="text-muted-foreground mt-2">
@@ -53,6 +53,17 @@ export default function PrivacyPage() {
             email the contact information, message, camera details, and any
             photos you provide to Christian at our workshop. Photos are sent as
             email attachments; we do not publish them in a public gallery.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-xl font-bold">Event galleries</h2>
+          <p className="text-muted-foreground mt-2">
+            Anyone with an event’s gallery link and password can view and save its photos.
+            We use a cookie for up to 12 hours to remember access on that device.
+            Access ends 30 days after the gallery is created. We schedule deletion
+            of the hosted photos and thumbnails hourly after expiry. Copies already
+            saved by guests or the photographer remain on their devices.
           </p>
         </section>
 

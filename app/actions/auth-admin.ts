@@ -38,7 +38,7 @@ export async function getAdminStatus(): Promise<{
     const primaryAddress =
       user.emailAddresses.find(
         (entry) => entry.id === user.primaryEmailAddressId,
-      ) || user.emailAddresses[0];
+      );
     const email = (primaryAddress?.emailAddress || "").trim().toLowerCase();
     // User-added, unverified email text must never grant owner privileges.
     if (primaryAddress?.verification?.status !== "verified") {

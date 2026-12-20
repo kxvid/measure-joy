@@ -21,7 +21,7 @@ import {
   Edit3,
 } from "lucide-react";
 import { storefrontDefaults } from "@/lib/storefront-copy";
-import { galleryError, validGalleryInput } from "@/lib/event-gallery";
+import Link from "next/link";
 import { FieldEditor, type FieldDef } from "./components/field-editor";
 import { LivePreview } from "./components/live-preview";
 import { PublishBar } from "./components/publish-bar";
@@ -36,12 +36,6 @@ const SECTIONS = [
     description: "Approved storefront, story, announcement and footer copy",
   },
   {
-    id: "event",
-    label: "Event gallery",
-    icon: Images,
-    description: "Everyone who scans the QR code or visits measurejoy.org/event can open the same gallery. Each new link replaces the previous one.",
-  },
-  {
     id: "newsletter",
     label: "Newsletter",
     icon: Mail,
@@ -51,7 +45,6 @@ const SECTIONS = [
 
 // Schema: defines what fields each section has and their types
 const SECTION_SCHEMA: Record<string, FieldDef[]> = {
-  event: [{ key: "gallery_url", label: "Gallery URL", type: "gallery" }],
   storefront: Object.keys(storefrontDefaults).map((key) => ({
     key,
     label: key.replaceAll("_", " "),
@@ -157,9 +150,10 @@ export default function ContentEditorPage() {
       const fetchedContent: ContentMap = await contentResp.json();
       const contentData: ContentMap = {
         ...fetchedContent,
-        event: { gallery_url: "", ...fetchedContent.event },
         storefront: { ...storefrontDefaults, ...fetchedContent.storefront },
       };
+      // Galleries now have their own private data and publication flow.
+      delete contentData.event;
       setLiveContent(contentData);
 
       if (Object.keys(contentData).length === 0) {
@@ -181,6 +175,7 @@ export default function ContentEditorPage() {
       }
 
       // 3. Merge: drafts override live on a per-key basis
+      delete drafts.event;
       const merged: ContentMap = {};
       const allSections = new Set([
         ...Object.keys(contentData),
@@ -231,8 +226,6 @@ export default function ContentEditorPage() {
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = setTimeout(async () => {
       const drafts = computeDrafts(liveContent, latestEditRef.current);
-      // Never put an incomplete or credentialed gallery link in the draft cookie.
-      if (drafts.event && !validGalleryInput(drafts.event.gallery_url)) delete drafts.event;
       setSyncing(true);
       setErrorMessage(null);
       try {
@@ -276,13 +269,6 @@ export default function ContentEditorPage() {
     const drafts = computeDrafts(liveContent, editState);
     const changedSections = Object.keys(drafts);
     if (changedSections.length === 0) return;
-    if (drafts.event && !validGalleryInput(drafts.event.gallery_url)) {
-      setShowDiff(false);
-      setActiveSection("event");
-      setNarrowView("edit");
-      setErrorMessage(galleryError);
-      return;
-    }
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
 
     setPublishing(true);
@@ -367,7 +353,6 @@ export default function ContentEditorPage() {
 
   const sectionFields = SECTION_SCHEMA[activeSection] || [];
   const sectionInfo = SECTIONS.find((s) => s.id === activeSection);
-  const invalidGallery = !!editState.event && !validGalleryInput(editState.event.gallery_url);
 
   const lastSavedLabel = useLastSavedLabel(lastSavedAt);
 
@@ -385,6 +370,10 @@ export default function ContentEditorPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-3.5rem)] bg-muted/20">
+      <Link href="/admin/galleries" className="flex shrink-0 items-center gap-3 border-b bg-background px-4 py-3 text-sm font-medium hover:underline">
+        <Images aria-hidden className="size-5 shrink-0" />
+        <span>Event gallery · Manage photos, passwords and the QR code →</span>
+      </Link>
       {/* Top area: sidebar + (editor + preview) */}
       <div className="flex flex-1 min-h-0">
         {/* Sidebar */}
@@ -479,7 +468,8 @@ export default function ContentEditorPage() {
           <div className="xl:hidden border-b bg-background flex items-center gap-2 px-3 py-2 flex-shrink-0">
             {/* Mobile-only section selector (sidebar is hidden below md:) */}
             <select
-              className="md:hidden border rounded-md px-2 py-1 text-sm bg-background"
+              aria-label="Content section"
+              className="md:hidden min-w-0 flex-1 border rounded-md px-2 py-1 text-base bg-background"
               value={activeSection}
               onChange={(e) => setActiveSection(e.target.value)}
             >
@@ -598,8 +588,6 @@ export default function ContentEditorPage() {
               }`}
             >
               <LivePreview
-                key={activeSection === "event" ? "event" : "storefront"}
-                initialPage={activeSection === "event" ? "/event" : "/"}
                 refreshToken={refreshToken}
                 syncing={syncing}
               />
@@ -616,8 +604,7 @@ export default function ContentEditorPage() {
         onPreviewDiff={() => setShowDiff(true)}
         discarding={discarding}
         syncing={syncing}
-        errorMessage={invalidGallery ? "Fix the link in Event gallery before publishing." : errorMessage}
-        invalid={invalidGallery}
+        errorMessage={errorMessage}
       />
 
       {/* Diff modal */}

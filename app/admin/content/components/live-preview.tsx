@@ -25,20 +25,18 @@ const PAGES = [
   { path: "/shop", label: "Shop" },
   { path: "/repair", label: "Repairs" },
   { path: "/contact", label: "Contact" },
-  { path: "/event", label: "Event QR" },
 ];
 
 interface LivePreviewProps {
-  initialPage: string;
   /** Bumps on every successful draft sync — forces iframe reload */
   refreshToken: number;
   /** True while a draft save is in flight (shows a subtle indicator) */
   syncing: boolean;
 }
 
-export function LivePreview({ initialPage, refreshToken, syncing }: LivePreviewProps) {
+export function LivePreview({ refreshToken, syncing }: LivePreviewProps) {
   const [device, setDevice] = useState<DeviceMode>("desktop");
-  const [page, setPage] = useState(initialPage);
+  const [page, setPage] = useState("/");
   const [loading, setLoading] = useState(true);
   // Separate manual-refresh counter so the Reload button doesn't depend
   // on parent-triggered refreshToken bumps.

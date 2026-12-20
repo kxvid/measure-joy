@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Event gallery | Measure Joy</title>
 <meta name="robots" content="noindex,nofollow">
-<!-- Set this single line for standalone use. On the site, use Site Content → Event gallery. -->
+<!-- For a standalone copy, set this to the password-protected Measure Joy guest link. The site uses Admin → Galleries. -->
 <script>const GALLERY_URL = "";</script>
 <meta name="description" content="Little camera. Big feeling. Get the gallery, follow Measure Joy, or book guest cameras for your event.">
 <style>
@@ -53,9 +53,10 @@ a.book{background:var(--yellow)}
 try {
 if (/^https:\/\/[^/?#@]+(?:[/?#]|$)/i.test(GALLERY_URL.trim()) && !/[\s\\]/.test(GALLERY_URL.trim())) {
 const url = new URL(GALLERY_URL);
-if (!url.username && !url.password) {
+if (url.origin === "https://www.measurejoy.org" && !url.username && !url.password &&
+  /^\/gallery\/[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(url.pathname) && !url.search && !url.hash) {
 const g=document.getElementById('gallery');g.href=url.href;
 document.getElementById('galleryTitle').textContent="Get today's gallery";
-document.getElementById('galleryText').textContent="See the photos your guests took.";}}
+document.getElementById('galleryText').textContent="Use the password from your host to see the photos.";}}
 } catch { /* Keep the Instagram fallback for invalid links. */ }
 </script></body></html>
