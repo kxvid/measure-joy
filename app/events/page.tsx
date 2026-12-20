@@ -1,8 +1,9 @@
 import { CameraServices } from "@/components/storefront/camera-services";
 import { EventQuote } from "@/components/storefront/camera-quote";
+import { EventTerms } from "./event-terms";
 
 const title = "Guest cameras for weddings, parties and events";
-const description = "Rent five digital cameras for your guests, with Christian on site and a shared gallery the next day. Based in Covina, California.";
+const description = "Five guest cameras, Christian on site and a full gallery the next day. Compare event rentals from $495 in Covina, California, through Nationwide coverage.";
 const image = "/editorial/event-night.webp";
 
 export const metadata = {
@@ -18,7 +19,8 @@ export default function EventsPage() {
       description="Pass five digital cameras around the party. Christian brings a backup, stays on site to help, and sends you a gallery of everyone’s photos the next day."
       photo={image} alt="Two friends laughing with a silver digital camera at an outdoor party."
       caption="Pass it around."
-      rateSummary="Every package includes up to 4 hours, 5 guest cameras, a backup and a next-day gallery.">
+      rateSummary="50% deposit books and holds your date. The rest is due on the day of the event."
+      afterRates={<EventTerms />}>
       <EventQuote />
     </CameraServices>
   );

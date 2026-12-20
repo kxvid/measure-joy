@@ -15,7 +15,7 @@ export default function RentalsPage() {
   return (
     <CameraServices event={false}
       title={<>Take a camera<br /><em>along for the ride.</em></>}
-      description="Rent a digital camera for a day out, a party or a whole vacation. For trips of four days or more, it’s $20 a day. Christian sends your photos after the trip."
+      description="Rent one digital camera for $40 per day. Taking it on vacation? It’s $20 a day for trips of four days or more. Christian sends your photos after the trip."
       photo={image} alt="A silver point-and-shoot camera in front of three friends at the beach."
       caption="Wish you were here."
       rateSummary="Vacation rentals include a battery, charger and memory card. The refundable hold is separate from your rental fee.">

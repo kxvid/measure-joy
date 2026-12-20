@@ -123,6 +123,15 @@
   accent-color: var(--ink);
 }
 .quote label:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.popular {
+  display: inline-block;
+  color: var(--ink);
+  background: var(--lime);
+  font-weight: 600;
+  font-size: 13px;
+  padding-inline: 5px;
+  margin-left: 8px;
+}
 .quote small {
   display: block;
   margin-top: 5px;
@@ -158,6 +167,15 @@
   margin: 14px 0 22px;
 }
 .total p { text-wrap: pretty; }
+.split {
+  border-block: 1px solid var(--line);
+  padding-block: 12px;
+  margin-bottom: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.split div { display: flex; justify-content: space-between; gap: 8px; }
+.split dd { font-weight: 600; }
+.split div + div { margin-top: 5px; }
 .total :global(.button) { margin: 26px 0 10px; text-align: center; }
 .total small a { text-decoration: underline; text-underline-offset: 2px; }
 .other {
@@ -168,6 +186,7 @@
   padding-block: clamp(44px, 5vw, 78px);
 }
 .other p { font-size: clamp(30px, 3.1vw, 52px); font-weight: 500; letter-spacing: -.055em; }
+.other span { display: block; margin-top: 6px; text-wrap: pretty; }
 @media (max-width: 1020px) {
   .copy h1 { font-size: 6.5vw; }
   .hero { gap: 3%; }
@@ -192,6 +211,9 @@
   .other { flex-direction: column; align-items: start; }
 }
 @media (max-width: 430px) {
+  .popular { display: table; margin: 4px 0 0; }
+  .split { font-size: 14px; }
+  .total strong { font-size: clamp(45px, 14vw, 60px); }
   .actions { gap: 15px; }
   .actions :global(.button), .actions :global(.text-link) { gap: 7px; font-size: 14px; }
   .quantity { gap: 6px; }
