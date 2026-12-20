@@ -11,7 +11,6 @@ interface PublishBarProps {
     discarding: boolean
     syncing: boolean
     errorMessage: string | null
-    invalid: boolean
 }
 
 export function PublishBar({
@@ -22,7 +21,6 @@ export function PublishBar({
     discarding,
     syncing,
     errorMessage,
-    invalid,
 }: PublishBarProps) {
     const hasChanges = changedCount > 0
 
@@ -97,7 +95,7 @@ export function PublishBar({
                 </Button>
                 <Button
                     onClick={onPreviewDiff}
-                    disabled={!hasChanges || invalid || discarding || syncing}
+                    disabled={!hasChanges || discarding || syncing}
                     className="gap-2 shadow-sm"
                 >
                     <Eye className="h-4 w-4" />

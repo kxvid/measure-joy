@@ -3,7 +3,6 @@
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { galleryError, validGalleryInput } from "@/lib/event-gallery"
 import { Plus, Trash2, GripVertical } from "lucide-react"
 
 // Template shapes for object_list fields so "Add Item" on empty lists creates
@@ -20,7 +19,7 @@ const OBJECT_LIST_TEMPLATES: Record<string, Record<string, any>> = {
 export interface FieldDef {
     key: string
     label: string
-    type: "text" | "textarea" | "list" | "object_list" | "stat_list" | "gallery"
+    type: "text" | "textarea" | "list" | "object_list" | "stat_list"
 }
 
 interface FieldEditorProps {
@@ -103,38 +102,6 @@ export function FieldEditor({
     onChange,
     isModified,
 }: FieldEditorProps) {
-    if (field.type === "gallery") {
-        const valid = validGalleryInput(value)
-        return (
-            <div className="space-y-3">
-                <Label htmlFor="gallery-url">{field.label}</Label>
-                <Input
-                    id="gallery-url"
-                    type="url"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    autoComplete="off"
-                    value={typeof value === "string" ? value : ""}
-                    placeholder="https://…"
-                    aria-invalid={!valid}
-                    aria-describedby={valid ? "gallery-help" : "gallery-help gallery-error"}
-                    onChange={(e) => onChange(e.target.value.trim())}
-                />
-                {!valid && <p role="alert" id="gallery-error" className="text-sm text-red-700">{galleryError}</p>}
-                <p id="gallery-help" className="text-sm text-muted-foreground">
-                    Paste the photo sharing link, then review and publish. Before the next event,
-                    clear the field and publish again. “Gallery lands tomorrow” will take guests
-                    to @measurejoycamera on Instagram.
-                </p>
-                {value && (
-                    <Button variant="outline" size="sm" type="button" onClick={() => onChange("")}>
-                        Clear gallery link
-                    </Button>
-                )}
-            </div>
-        )
-    }
-
     if (field.type === "text") {
         return (
             <FieldShell label={field.label} isModified={isModified}>

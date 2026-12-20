@@ -6,7 +6,7 @@ import { bookingLink, eventPrice, rentalPrice } from "../lib/camera-rates.ts";
 import { publicAnalyticsPath } from "../lib/analytics.ts";
 
 const html = readFileSync(new URL("../app/event/index.html", import.meta.url), "utf8");
-const album = "https://photos.example.com/a?key=abc&token=$1";
+const album = "a2f94a81-c2a5-45bf-9871-61bd2c945b56";
 
 test("QR guests get a working first button without scripts, including when the gallery is reset", () => {
   for (const link of [null, "", "   ", "javascript:alert(1)", "http://insecure.example"]) {
@@ -16,15 +16,16 @@ test("QR guests get a working first button without scripts, including when the g
   }
 });
 
-test("published album replaces only the gallery and keeps URL parameters and direct booking intact", () => {
+test("published gallery links stay on this host and external links cannot be substituted", () => {
   const page = renderEventPage(html, album);
-  assert.ok(page.includes('id="gallery" href="https://photos.example.com/a?key=abc&amp;token=$1"'));
+  assert.ok(page.includes(`id="gallery" href="/gallery/${album}"`));
   assert.ok(page.includes("Get today's gallery"));
   assert.doesNotMatch(page, /Gallery lands tomorrow|<script/i);
   assert.ok(page.includes('href="https://www.instagram.com/measurejoycamera/"'));
   assert.ok(page.includes("mailto:christian@measurejoy.org?"));
   const standalone = html.replace('const GALLERY_URL = "";', () => `const GALLERY_URL = "${album}";`);
-  assert.equal(renderEventPage(standalone, null), page);
+  assert.equal(renderEventPage(standalone, null), renderEventPage(html, ""));
+  assert.equal(renderEventPage(html, "https://photos.example.com"), renderEventPage(html, ""));
   assert.equal(renderEventPage(standalone, ""), renderEventPage(html, ""));
 });
 

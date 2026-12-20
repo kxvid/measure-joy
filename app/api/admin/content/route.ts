@@ -1,7 +1,6 @@
 import { requireAdminRequest, readAdminJson, adminErrorResponse } from "@/lib/admin-auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { invalidateContentCache } from "@/lib/content"
-import { galleryError, galleryUrl, validGalleryInput } from "@/lib/event-gallery"
 import { revalidatePath } from "next/cache"
 import { checkAdminAccess } from "@/app/actions/auth-admin"
 
@@ -54,10 +53,7 @@ export async function PUT(request: Request) {
         }
 
         if (section === "event") {
-            if (!validGalleryInput(entries.gallery_url)) {
-                return Response.json({ error: galleryError }, { status: 400 })
-            }
-            entries.gallery_url = galleryUrl(entries.gallery_url)
+            return Response.json({ error: "Use the private event gallery manager." }, { status: 400 })
         }
 
         const supabase = createAdminClient()
@@ -78,10 +74,6 @@ export async function PUT(request: Request) {
         }
 
         invalidateContentCache(section)
-        if (section === "event") {
-            revalidatePath("/event")
-            return Response.json({ success: true })
-        }
         revalidatePath("/", "layout")
         revalidatePath("/shop")
         revalidatePath("/about")

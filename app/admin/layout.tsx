@@ -8,6 +8,7 @@ import {
     Wand2,
     Lock,
     FileEdit,
+    Images,
     LogOut,
     Pencil,
     Boxes,
@@ -21,6 +22,7 @@ import { getAdminStatus } from "@/app/actions/auth-admin"
 
 const NAV_ITEMS = [
     { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
+    { href: "/admin/galleries", label: "Galleries", icon: Images },
     { href: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
     { href: "/admin/inventory", label: "Inventory", icon: Boxes },
     { href: "/admin/categories", label: "Categories", icon: Package },
@@ -118,7 +120,7 @@ export default async function AdminLayout({
                                 key={item.href}
                                 href={item.href}
                                 aria-current={isActive ? "page" : undefined}
-                                className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1.5 rounded-md transition-colors ${
+                                className={`flex shrink-0 items-center gap-2 whitespace-nowrap px-3 py-1.5 min-h-11 rounded-md transition-colors ${
                                     isActive
                                         ? "bg-foreground text-background"
                                         : "text-muted-foreground hover:text-foreground hover:bg-secondary"

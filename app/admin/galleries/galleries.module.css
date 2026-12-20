@@ -1,0 +1,272 @@
+.shell {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 56px) clamp(14px, 4vw, 32px) max(90px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.header,
+.actions,
+.qr,
+.picker,
+.password h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header,
+.actions {
+  flex-wrap: wrap;
+}
+.header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.header h1 {
+  font-size: clamp(36px, 7vw, 62px);
+  letter-spacing: -0.065em;
+  font-weight: 600;
+  line-height: 1;
+}
+.header h1 em {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.shell svg {
+  flex-shrink: 0;
+}
+.shell p {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.shell h2 {
+  font-size: clamp(24px, 4.5vw, 34px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  font-weight: 600;
+}
+.shell h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.shell button,
+.header a {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  padding: 10px 17px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: #fff;
+}
+.shell .primary,
+.password button:first-child {
+  background: var(--ink);
+  color: white;
+}
+.header a {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.shell button:enabled:hover,
+.shell button:enabled:active {
+  background: var(--lime);
+  color: var(--ink);
+}
+.shell input:not([type="file"]),
+.picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+  background: white;
+  border: 1px solid #867f70;
+  border-radius: 9px;
+}
+.shell label {
+  font-weight: 600;
+  margin: 5px 0 -6px;
+}
+.qr {
+  background: var(--ink);
+  color: var(--ivory);
+  border-radius: 12px;
+  padding: 15px 19px;
+  gap: 15px;
+}
+.qr strong,
+.status {
+  color: var(--lime);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.qr p {
+  font-size: 17px;
+}
+.picker {
+  margin: 18px 0;
+}
+.picker select {
+  flex: 1;
+  text-overflow: ellipsis;
+}
+.panel,
+.password,
+.photos,
+.sharing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.panel,
+.password {
+  margin-top: 18px;
+  padding: clamp(16px, 4vw, 32px);
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.panel p {
+  color: #58564c;
+}
+.panel h2 {
+  margin: 5px 0 9px;
+}
+.status {
+  color: var(--mj-muted);
+}
+.password {
+  background: var(--lime);
+  border-color: var(--ink);
+}
+.password code {
+  font-size: clamp(20px, 4vw, 26px);
+  font-weight: 600;
+  user-select: all;
+}
+.sharing {
+  background: var(--ivory);
+  padding: 16px;
+  border-radius: 10px;
+  gap: 9px;
+}
+.sharing a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.error {
+  background: #fff0e9;
+  border-left: 4px solid var(--coral);
+  color: #871e08;
+  padding: 14px;
+  margin-top: 12px;
+}
+.error .actions {
+  margin-top: 12px;
+}
+.photos {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.photos progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(125px, 45%), 1fr));
+  gap: 10px;
+}
+.grid:empty {
+  display: none;
+}
+.grid li {
+  position: relative;
+}
+.grid button:first-child {
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  border: none;
+  background: var(--ivory);
+}
+.grid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.grid button:last-child {
+  position: absolute;
+  right: 4px;
+  bottom: 8px;
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+  background: #fffffff0;
+}
+.preview {
+  margin: auto;
+  width: min(680px, 94vw);
+  padding: 12px;
+  border-radius: 12px;
+}
+.preview::backdrop {
+  background: #111c;
+}
+.preview img {
+  width: 100%;
+  height: auto;
+  max-height: 70dvh;
+  object-fit: contain;
+  margin-bottom: 12px;
+}
+.preview button {
+  width: 100%;
+}
+@media (max-width: 490px) {
+  .actions button {
+    flex: 1 1 100%;
+  }
+  .password h2 {
+    font-size: 22px;
+  }
+  .header {
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .picker button {
+    padding-inline: 13px;
+  }
+}
+@media (min-width: 491px) {
+  .sharing button,
+  .photos > button,
+  form.panel button {
+    justify-self: start;
+  }
+}
+
+.failed {
+  margin-top: 10px;
+}
+.failed button {
+  margin-top: 6px;
+}
