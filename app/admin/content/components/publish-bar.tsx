@@ -11,6 +11,7 @@ interface PublishBarProps {
     discarding: boolean
     syncing: boolean
     errorMessage: string | null
+    invalid: boolean
 }
 
 export function PublishBar({
@@ -21,12 +22,13 @@ export function PublishBar({
     discarding,
     syncing,
     errorMessage,
+    invalid,
 }: PublishBarProps) {
     const hasChanges = changedCount > 0
 
     return (
         <div
-            className={`relative border-t flex-shrink-0 px-6 py-3 flex items-center gap-4 transition-colors ${
+            className={`relative border-t flex-shrink-0 px-3 sm:px-6 py-3 flex flex-wrap items-center gap-4 transition-colors ${
                 errorMessage
                     ? "bg-red-50/50 border-red-200"
                     : hasChanges
@@ -35,7 +37,7 @@ export function PublishBar({
             }`}
         >
             {/* Left: status */}
-            <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="flex items-center gap-3 min-w-0 basis-full sm:flex-1">
                 {errorMessage ? (
                     <span className="flex items-center gap-2 text-sm text-red-700 truncate">
                         <AlertCircle className="h-4 w-4 flex-shrink-0" />
@@ -83,7 +85,7 @@ export function PublishBar({
                     variant="ghost"
                     size="sm"
                     onClick={onDiscard}
-                    disabled={!hasChanges || discarding}
+                    disabled={!hasChanges || discarding || syncing}
                     className="gap-2 text-muted-foreground hover:text-destructive"
                 >
                     {discarding ? (
@@ -95,7 +97,7 @@ export function PublishBar({
                 </Button>
                 <Button
                     onClick={onPreviewDiff}
-                    disabled={!hasChanges}
+                    disabled={!hasChanges || invalid || discarding || syncing}
                     className="gap-2 shadow-sm"
                 >
                     <Eye className="h-4 w-4" />

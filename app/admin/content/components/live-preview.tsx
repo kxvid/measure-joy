@@ -25,18 +25,20 @@ const PAGES = [
   { path: "/shop", label: "Shop" },
   { path: "/repair", label: "Repairs" },
   { path: "/contact", label: "Contact" },
+  { path: "/event", label: "Event QR" },
 ];
 
 interface LivePreviewProps {
+  initialPage: string;
   /** Bumps on every successful draft sync — forces iframe reload */
   refreshToken: number;
   /** True while a draft save is in flight (shows a subtle indicator) */
   syncing: boolean;
 }
 
-export function LivePreview({ refreshToken, syncing }: LivePreviewProps) {
+export function LivePreview({ initialPage, refreshToken, syncing }: LivePreviewProps) {
   const [device, setDevice] = useState<DeviceMode>("desktop");
-  const [page, setPage] = useState<string>("/");
+  const [page, setPage] = useState(initialPage);
   const [loading, setLoading] = useState(true);
   // Separate manual-refresh counter so the Reload button doesn't depend
   // on parent-triggered refreshToken bumps.
@@ -57,8 +59,8 @@ export function LivePreview({ refreshToken, syncing }: LivePreviewProps) {
   return (
     <div className="flex flex-col h-full bg-muted/20 border-l">
       {/* Toolbar */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b bg-background flex-shrink-0">
-        <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2 border-b bg-background flex-shrink-0">
+        <div className="flex flex-wrap items-center gap-1">
           {PAGES.map((p) => (
             <Button
               key={p.path}

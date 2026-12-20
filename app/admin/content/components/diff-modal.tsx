@@ -183,14 +183,14 @@ function DiffRow({ change }: { change: Change }) {
                 <span className="font-mono text-xs text-muted-foreground">{key}</span>
             </div>
 
-            <div className="grid grid-cols-[1fr_auto_1fr] gap-3 items-start">
+            <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-3 items-start">
                 {/* Old */}
                 <div className={kind === "added" ? "opacity-40" : ""}>
                     <div className="text-[10px] uppercase tracking-wider text-muted-foreground mb-1">
                         Current
                     </div>
                     <pre className={`text-xs whitespace-pre-wrap break-words rounded bg-muted/50 p-2 font-mono max-h-32 overflow-auto ${kind === "removed" ? "line-through" : ""}`}>
-                        {kind === "added" ? "(empty)" : stringify(oldValue)}
+                        {kind === "added" ? "(empty)" : stringify(oldValue) || "(empty)"}
                     </pre>
                 </div>
 
@@ -202,7 +202,7 @@ function DiffRow({ change }: { change: Change }) {
                         New
                     </div>
                     <pre className="text-xs whitespace-pre-wrap break-words rounded bg-green-50 border border-green-200 p-2 font-mono max-h-32 overflow-auto">
-                        {kind === "removed" ? "(deleted)" : stringify(newValue)}
+                        {kind === "removed" ? "(deleted)" : stringify(newValue) || "(empty)"}
                     </pre>
                 </div>
             </div>

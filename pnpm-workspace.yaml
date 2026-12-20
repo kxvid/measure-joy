@@ -5,22 +5,25 @@ allowBuilds:
 overrides:
   # GHSA-g3hv-75wg-m249 is fixed only in minimatch 11. The versioned
   # consumer patches below adapt legacy ESLint APIs without restoring its regex engine.
-  'minimatch@<11.0.1': 11.0.3
+  'minimatch@<11.0.19': 11.0.19
+  'cross-spawn@>=7 <7.1.1': 7.1.1
+  'semver@>=6 <6.3.2': 6.3.2
+  'semver@>=7 <7.8.6': 7.8.6
 minimumReleaseAgeExclude:
-  - '@next/env@16.4.3'
-  - '@next/eslint-plugin-next@16.4.3'
-  - '@next/swc-darwin-arm64@16.4.3'
-  - '@next/swc-darwin-x64@16.4.3'
-  - '@next/swc-linux-arm64-gnu@16.4.3'
-  - '@next/swc-linux-arm64-musl@16.4.3'
-  - '@next/swc-linux-x64-gnu@16.4.3'
-  - '@next/swc-linux-x64-musl@16.4.3'
-  - '@next/swc-win32-arm64-msvc@16.4.3'
-  - '@next/swc-win32-x64-msvc@16.4.3'
-  - eslint-config-next@16.4.3
-  - next@16.4.3
+  - '@next/env@16.4.5'
+  - '@next/eslint-plugin-next@16.4.5'
+  - '@next/swc-darwin-arm64@16.4.5'
+  - '@next/swc-darwin-x64@16.4.5'
+  - '@next/swc-linux-arm64-gnu@16.4.5'
+  - '@next/swc-linux-arm64-musl@16.4.5'
+  - '@next/swc-linux-x64-gnu@16.4.5'
+  - '@next/swc-linux-x64-musl@16.4.5'
+  - '@next/swc-win32-arm64-msvc@16.4.5'
+  - '@next/swc-win32-x64-msvc@16.4.5'
+  - eslint-config-next@16.4.5
+  - next@16.4.5
   # Exact security fix and its replacement matching engine.
-  - minimatch@11.0.3
+  - minimatch@11.0.19
   - '@isaacs/nonrecursive-glob-match@1.0.3'
   - google-auth-library@11.3.4
 patchedDependencies:
