@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Mail, Minus, Plus } from "lucide-react";
 import {
   bookingEmail, bookingLink, cameraRates, depositHold, dollars,
-  eventPrice, eventRates, extraHour, includedHours, rentalPrice,
+  eventEstimate, eventRates, extraHour, printFee, rentalPrice,
   type CameraRate, type EventRate,
 } from "@/lib/camera-rates";
 import styles from "./camera-services.module.css";
@@ -26,17 +26,24 @@ function Counter({ value, minimum, noun, onChange }: {
   );
 }
 
-function QuoteTotal({ label, total, note, link }: {
+function QuoteTotal({ label, total, note, link, payment }: {
   label: string;
   total: number;
   note: string;
   link: string;
+  payment?: { deposit: number; balance: number };
 }) {
   return (
     <div className={styles.total}>
       <div role="status" aria-atomic="true">
         <p>{label}</p>
         <strong>{dollars(total)}</strong>
+        {payment && (
+          <dl className={styles.split}>
+            <div><dt>50% deposit</dt><dd>{dollars(payment.deposit)}</dd></div>
+            <div><dt>Due on event day</dt><dd>{dollars(payment.balance)}</dd></div>
+          </dl>
+        )}
         <p>{note}</p>
       </div>
       <a className="button button-dark" href={link}>
@@ -50,8 +57,9 @@ function QuoteTotal({ label, total, note, link }: {
 export function EventQuote() {
   const [rate, setRate] = useState<EventRate>("standard");
   const [extra, setExtra] = useState(0);
-  const total = eventPrice(rate, extra);
-  const duration = extra ? `${includedHours + extra} hours` : `Up to ${includedHours} hours`;
+  const [prints, setPrints] = useState(false);
+  const plan = eventRates[rate];
+  const quote = eventEstimate(rate, extra, prints);
   return (
     <div className={styles.quote}>
       <div>
@@ -59,27 +67,38 @@ export function EventQuote() {
           <legend>Choose your event rate</legend>
           {(Object.keys(eventRates) as EventRate[]).map((key) => (
             <label key={key}>
-              <input type="radio" name="event" value={key} checked={key === rate} onChange={() => setRate(key)} />
+              <input type="radio" name="event" value={key} checked={key === rate}
+                onChange={() => {
+                  setRate(key);
+                  if (eventRates[key].printStation) setPrints(false);
+                }} />
               <span>{eventRates[key].label}
-                {key === "first" && <small>Then the standard rate. Confirm with Christian.</small>}
+                <small>
+                  {eventRates[key].printStation ? "Full day coverage, up to " : "Up to "}
+                  {eventRates[key].hours} hours
+                  {key === "wedding" && <mark className={styles.popular}>Most booked</mark>}
+                  {key === "signature" && " · Print station, 20-photo teaser that night and a printed photo book"}
+                  {key === "nationwide" && " · Flight and lodging, print station, teaser that night, printed photo book and recap reel"}
+                </small>
               </span>
               <strong>{dollars(eventRates[key].price)}</strong>
             </label>
           ))}
         </fieldset>
         <div className={styles.quantity}>
-          <span>Extra hours<small>{dollars(extraHour)} per hour after the first {includedHours}</small></span>
+          <span>Extra hours<small>{dollars(extraHour)} per extra hour after {plan.hours} hours</small></span>
           <Counter value={extra} minimum={0} noun="extra hour" onChange={setExtra} />
         </div>
+        {!plan.printStation && (
+          <label>
+            <input type="checkbox" checked={prints} onChange={(e) => setPrints(e.target.checked)} />
+            <span>On site prints<small>Up to 100 prints</small></span>
+            <strong>+{dollars(printFee)}</strong>
+          </label>
+        )}
       </div>
-      <QuoteTotal label={`${duration} · Estimated event fee`} total={total}
-        note="Travel within about 30 miles of Covina is included. Christian quotes longer trips before you book."
-        link={bookingLink("Book cameras for my event", [
-          "I’d like five guest cameras and on-site help for my event.",
-          `Rate requested: ${eventRates[rate].label} (${duration.toLowerCase()})`,
-          `Estimated fee before any extra travel: ${dollars(total)}`,
-          "", "Event date and start time: ", "Venue and city: ", "Event type and guest count: ",
-        ])} />
+      <QuoteTotal label={`${quote.duration} · Estimated event fee`} total={quote.total}
+        payment={quote} note={quote.travel} link={quote.link} />
     </div>
   );
 }

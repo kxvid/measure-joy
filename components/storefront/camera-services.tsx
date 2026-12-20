@@ -3,9 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Images } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./site-chrome";
+import { dollars, eventRates } from "@/lib/camera-rates";
 import styles from "./camera-services.module.css";
 
-export function CameraServices({ event, title, description, photo, alt, caption, rateSummary, children }: {
+export function CameraServices({ event, title, description, photo, alt, caption, rateSummary, children, afterRates }: {
   event: boolean;
   title: ReactNode;
   description: ReactNode;
@@ -14,6 +15,7 @@ export function CameraServices({ event, title, description, photo, alt, caption,
   caption: string;
   rateSummary: string;
   children: ReactNode;
+  afterRates?: ReactNode;
 }) {
   return (
     <>
@@ -31,7 +33,8 @@ export function CameraServices({ event, title, description, photo, alt, caption,
               <a className="button button-dark" href="#rates">
                 {event ? "See event rates" : "Price my rental"} <ArrowDown size={17} />
               </a>
-              {event && <a className="text-link" href="/event"><Images size={17} /> Guest gallery</a>}
+              {event ? <a className="text-link" href="/event"><Images size={17} /> Guest gallery</a>
+                : <Link href="/events#rates" className="text-link">Event packages <ArrowUpRight size={17} /></Link>}
             </div>
           </div>
           <figure className={styles.print}>
@@ -53,10 +56,14 @@ export function CameraServices({ event, title, description, photo, alt, caption,
           </div>
           {children}
         </section>
+        {afterRates}
         <aside className={styles.other}>
-          <p>{event ? "Just need one camera?" : "Planning a party?"}</p>
-          <Link href={event ? "/rentals" : "/events"} className="text-link">
-            {event ? "Explore individual rentals" : "See the five-camera event package"} <ArrowUpRight size={18} />
+          <div>
+            <p>{event ? "Just need one camera?" : "Planning a party?"}</p>
+            {!event && <span>Five guest cameras, Christian on site and a next-day gallery from {dollars(eventRates.standard.price)}.</span>}
+          </div>
+          <Link href={event ? "/rentals" : "/events#rates"} className="text-link">
+            {event ? "Explore individual rentals" : "Compare all four event packages"} <ArrowUpRight size={18} />
           </Link>
         </aside>
       </main>

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { renderEventPage } from "../lib/event-page.ts";
-import { bookingLink, eventPrice, rentalPrice } from "../lib/camera-rates.ts";
+import { bookingLink, dollars, eventEstimate, eventRates, rentalPrice } from "../lib/camera-rates.ts";
 import { publicAnalyticsPath } from "../lib/analytics.ts";
 
 const html = readFileSync(new URL("../app/event/index.html", import.meta.url), "utf8");
@@ -29,10 +29,59 @@ test("published gallery links stay on this host and external links cannot be sub
   assert.equal(renderEventPage(standalone, ""), renderEventPage(html, ""));
 });
 
-test("event overtime and vacation minimum are reflected in the fee, separate from the hold", () => {
-  assert.equal(eventPrice("first", 0), 395);
-  assert.equal(eventPrice("standard", 2), 745);
-  assert.equal(eventPrice("wedding", 1), 820);
+test("the four public packages show the right coverage, deposit and day-of balance", () => {
+  assert.deepEqual(Object.keys(eventRates), ["standard", "wedding", "signature", "nationwide"]);
+  for (const [rate, hours, price, half] of [
+    ["standard", 4, 495, "$247.50"],
+    ["wedding", 4, 695, "$347.50"],
+    ["signature", 8, 1995, "$997.50"],
+    ["nationwide", 10, 10000, "$5,000"],
+  ]) {
+    const quote = eventEstimate(rate, 0);
+    assert.equal(quote.total, price);
+    assert.equal(quote.duration, `Up to ${hours} hours`);
+    assert.equal(dollars(quote.deposit), half);
+    assert.equal(quote.balance, quote.deposit);
+    const link = new URL(quote.link);
+    assert.equal(link.pathname, "christian@measurejoy.org");
+    const body = link.searchParams.get("body");
+    for (const text of [eventRates[rate].label, dollars(price), quote.duration, `50% deposit: ${half}`]) {
+      assert.ok(body.includes(text), text);
+    }
+    assert.equal(body.includes("Flight and lodging included"), rate === "nationwide");
+    assert.equal(body.includes("30 miles"), rate !== "nationwide");
+  }
+});
+
+test("public pages and prefilled inquiries exclude private offers", () => {
+  const privateOffer = /first night|founding venue|referral|refer to us/i;
+  for (const file of [
+    "app/events/page.tsx", "app/events/event-terms.tsx", "app/rentals/page.tsx",
+    "components/storefront/camera-services.tsx", "components/storefront/camera-quote.tsx",
+  ]) {
+    assert.doesNotMatch(readFileSync(new URL("../" + file, import.meta.url), "utf8"), privateOffer);
+  }
+  for (const rate of Object.keys(eventRates)) {
+    assert.doesNotMatch(decodeURIComponent(eventEstimate(rate, 1, true).link), privateOffer);
+  }
+});
+
+test("overtime and optional prints change the quote without duplicating a print station", () => {
+  assert.equal(eventEstimate("standard", 2).total, 745);
+  assert.equal(eventEstimate("wedding", 1).total, 820);
+  const withPrints = eventEstimate("wedding", 1, true);
+  assert.equal(withPrints.total, 970);
+  assert.equal(withPrints.deposit, 485);
+  assert.match(new URL(withPrints.link).searchParams.get("body"), /\$150 for up to 100 prints/);
+  for (const [rate, fee] of [["signature", 2120], ["nationwide", 10125]]) {
+    const quote = eventEstimate(rate, 1, true);
+    assert.equal(quote.total, fee);
+    assert.equal(quote.deposit, fee / 2);
+    assert.doesNotMatch(new URL(quote.link).searchParams.get("body"), /\$150/);
+  }
+});
+
+test("individual rental fees retain the vacation minimum and separate hold", () => {
   assert.equal(rentalPrice("vacation", 1), 80);
   assert.equal(rentalPrice("vacation", 5), 100);
   assert.equal(rentalPrice("day", 1), 40);
