@@ -68,7 +68,8 @@ async function getDraftsForAdmin(): Promise<Record<string, Record<string, any>> 
 export async function getContent<T = any>(
     section: string,
     key: string,
-    fallback: T
+    fallback: T,
+    { cache = true }: { cache?: boolean } = {}
 ): Promise<T> {
     // Drafts take precedence for admins — check them before the cache.
     const drafts = await getDraftsForAdmin()
@@ -77,7 +78,8 @@ export async function getContent<T = any>(
     }
 
     const cacheKey = `${section}:${key}`
-    const cached = contentCache.get(cacheKey)
+    // A shared event QR must never serve the previous gallery from a warm instance.
+    const cached = cache && contentCache.get(cacheKey)
     if (cached && Date.now() - cached.timestamp < CACHE_TTL) {
         return cached.data as T
     }
@@ -96,7 +98,7 @@ export async function getContent<T = any>(
         }
 
         const value = data.value as T
-        contentCache.set(cacheKey, { data: value, timestamp: Date.now() })
+        if (cache) contentCache.set(cacheKey, { data: value, timestamp: Date.now() })
         return value
     } catch {
         return fallback

@@ -63,7 +63,7 @@ export function currentConsent(): AnalyticsConsent {
   }
 }
 export function publicAnalyticsPath(path: string): boolean {
-  return /^\/(?:$|shop\/?$|cart\/?$|checkout\/?$|product\/[a-zA-Z0-9_-]+\/?$|collections(?:\/[a-zA-Z0-9_-]+)?\/?$|journal(?:\/[a-zA-Z0-9_-]+)?\/?$|about\/?$|shipping\/?$|returns\/?$)/.test(
+  return /^\/(?:$|shop\/?$|cart\/?$|checkout\/?$|product\/[a-zA-Z0-9_-]+\/?$|collections(?:\/[a-zA-Z0-9_-]+)?\/?$|journal(?:\/[a-zA-Z0-9_-]+)?\/?$|about\/?$|shipping\/?$|returns\/?$|events\/?$|rentals\/?$)/.test(
     path,
   );
 }

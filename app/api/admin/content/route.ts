@@ -1,6 +1,7 @@
 import { requireAdminRequest, readAdminJson, adminErrorResponse } from "@/lib/admin-auth"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { invalidateContentCache } from "@/lib/content"
+import { galleryError, galleryUrl, validGalleryInput } from "@/lib/event-gallery"
 import { revalidatePath } from "next/cache"
 import { checkAdminAccess } from "@/app/actions/auth-admin"
 
@@ -52,6 +53,13 @@ export async function PUT(request: Request) {
             return Response.json({ error: "Invalid request body" }, { status: 400 })
         }
 
+        if (section === "event") {
+            if (!validGalleryInput(entries.gallery_url)) {
+                return Response.json({ error: galleryError }, { status: 400 })
+            }
+            entries.gallery_url = galleryUrl(entries.gallery_url)
+        }
+
         const supabase = createAdminClient()
         const rows = Object.entries(entries).map(([key, value]) => ({
             section,
@@ -70,6 +78,10 @@ export async function PUT(request: Request) {
         }
 
         invalidateContentCache(section)
+        if (section === "event") {
+            revalidatePath("/event")
+            return Response.json({ success: true })
+        }
         revalidatePath("/", "layout")
         revalidatePath("/shop")
         revalidatePath("/about")

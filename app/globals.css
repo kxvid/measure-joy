@@ -3432,6 +3432,15 @@ body {
 .site-header > nav {
   gap: 22px;
 }
+@media (min-width: 901px) and (max-width: 1140px) {
+  .site-header > nav {
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .site-header .brand-logo { width: 160px; }
+  .site-header .header-actions { gap: 8px; }
+  .site-header { padding-inline: 2.5%; }
+}
 @media (max-width: 500px) {
   .saved-nav {
     display: none;

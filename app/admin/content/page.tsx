@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   Loader2,
+  Images,
   CheckCircle2,
   AlertCircle,
   FileText,
@@ -20,6 +21,7 @@ import {
   Edit3,
 } from "lucide-react";
 import { storefrontDefaults } from "@/lib/storefront-copy";
+import { galleryError, validGalleryInput } from "@/lib/event-gallery";
 import { FieldEditor, type FieldDef } from "./components/field-editor";
 import { LivePreview } from "./components/live-preview";
 import { PublishBar } from "./components/publish-bar";
@@ -34,6 +36,12 @@ const SECTIONS = [
     description: "Approved storefront, story, announcement and footer copy",
   },
   {
+    id: "event",
+    label: "Event gallery",
+    icon: Images,
+    description: "Everyone who scans the QR code or visits measurejoy.org/event can open the same gallery. Each new link replaces the previous one.",
+  },
+  {
     id: "newsletter",
     label: "Newsletter",
     icon: Mail,
@@ -43,6 +51,7 @@ const SECTIONS = [
 
 // Schema: defines what fields each section has and their types
 const SECTION_SCHEMA: Record<string, FieldDef[]> = {
+  event: [{ key: "gallery_url", label: "Gallery URL", type: "gallery" }],
   storefront: Object.keys(storefrontDefaults).map((key) => ({
     key,
     label: key.replaceAll("_", " "),
@@ -148,6 +157,7 @@ export default function ContentEditorPage() {
       const fetchedContent: ContentMap = await contentResp.json();
       const contentData: ContentMap = {
         ...fetchedContent,
+        event: { gallery_url: "", ...fetchedContent.event },
         storefront: { ...storefrontDefaults, ...fetchedContent.storefront },
       };
       setLiveContent(contentData);
@@ -221,6 +231,8 @@ export default function ContentEditorPage() {
     if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     syncTimeoutRef.current = setTimeout(async () => {
       const drafts = computeDrafts(liveContent, latestEditRef.current);
+      // Never put an incomplete or credentialed gallery link in the draft cookie.
+      if (drafts.event && !validGalleryInput(drafts.event.gallery_url)) delete drafts.event;
       setSyncing(true);
       setErrorMessage(null);
       try {
@@ -264,6 +276,14 @@ export default function ContentEditorPage() {
     const drafts = computeDrafts(liveContent, editState);
     const changedSections = Object.keys(drafts);
     if (changedSections.length === 0) return;
+    if (drafts.event && !validGalleryInput(drafts.event.gallery_url)) {
+      setShowDiff(false);
+      setActiveSection("event");
+      setNarrowView("edit");
+      setErrorMessage(galleryError);
+      return;
+    }
+    if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
 
     setPublishing(true);
     setErrorMessage(null);
@@ -305,6 +325,7 @@ export default function ContentEditorPage() {
       );
       setTimeout(() => setSuccessMessage(null), 4000);
     } catch (err: any) {
+      setShowDiff(false);
       setErrorMessage(err.message || "Publish failed");
     } finally {
       setPublishing(false);
@@ -324,6 +345,7 @@ export default function ContentEditorPage() {
     )
       return;
 
+    if (syncTimeoutRef.current) clearTimeout(syncTimeoutRef.current);
     setDiscarding(true);
     setErrorMessage(null);
     try {
@@ -345,6 +367,7 @@ export default function ContentEditorPage() {
 
   const sectionFields = SECTION_SCHEMA[activeSection] || [];
   const sectionInfo = SECTIONS.find((s) => s.id === activeSection);
+  const invalidGallery = !!editState.event && !validGalleryInput(editState.event.gallery_url);
 
   const lastSavedLabel = useLastSavedLabel(lastSavedAt);
 
@@ -574,7 +597,12 @@ export default function ContentEditorPage() {
                 narrowView === "preview" ? "block" : "hidden"
               }`}
             >
-              <LivePreview refreshToken={refreshToken} syncing={syncing} />
+              <LivePreview
+                key={activeSection === "event" ? "event" : "storefront"}
+                initialPage={activeSection === "event" ? "/event" : "/"}
+                refreshToken={refreshToken}
+                syncing={syncing}
+              />
             </div>
           </div>
         </div>
@@ -588,7 +616,8 @@ export default function ContentEditorPage() {
         onPreviewDiff={() => setShowDiff(true)}
         discarding={discarding}
         syncing={syncing}
-        errorMessage={errorMessage}
+        errorMessage={invalidGallery ? "Fix the link in Event gallery before publishing." : errorMessage}
+        invalid={invalidGallery}
       />
 
       {/* Diff modal */}

@@ -85,7 +85,7 @@ export function SiteHeader({
           />
         </Link>
         <nav ref={navRef} aria-label="Main navigation">
-          <details className="nav-dropdown">
+          <details className="nav-dropdown" name="store-navigation">
             <summary>
               Shop cameras <ChevronDown size={12} />
             </summary>
@@ -110,7 +110,7 @@ export function SiteHeader({
               </div>
             </div>
           </details>
-          <details className="nav-dropdown">
+          <details className="nav-dropdown" name="store-navigation">
             <summary>
               The extras <ChevronDown size={12} />
             </summary>
@@ -122,6 +122,17 @@ export function SiteHeader({
                   <ArrowUpRight size={13} />
                 </Link>
               ))}
+            </div>
+          </details>
+          <details className="nav-dropdown" name="store-navigation">
+            <summary>Events &amp; rentals <ChevronDown size={12} /></summary>
+            <div className="nav-panel">
+              <Link prefetch={false} href="/events" onNavigate={closeDropdowns}>
+                Cameras for events <ArrowUpRight size={13} />
+              </Link>
+              <Link prefetch={false} href="/rentals" onNavigate={closeDropdowns}>
+                Rent a camera <ArrowUpRight size={13} />
+              </Link>
             </div>
           </details>
           <a href="/repair">Repairs & care</a>
@@ -216,6 +227,12 @@ export function SiteHeader({
                 </Link>
               ))}
             </div>
+            <Link prefetch={false} href="/events" onNavigate={close}>
+              Cameras for events <ArrowUpRight size={18} />
+            </Link>
+            <Link prefetch={false} href="/rentals" onNavigate={close}>
+              Rent a camera <ArrowUpRight size={18} />
+            </Link>
             <a href="/repair">
               Repairs & care <ArrowUpRight size={18} />
             </a>
@@ -260,6 +277,8 @@ export function SiteFooter() {
             <Link prefetch={false} href="/shop?category=digital">Digital cameras</Link>
             <Link prefetch={false} href="/shop?category=film">Film cameras</Link>
             <Link prefetch={false} href="/shop?category=accessory">The extras</Link>
+            <Link prefetch={false} href="/events">Cameras for events</Link>
+            <Link prefetch={false} href="/rentals">Rent a camera</Link>
             <Link prefetch={false} href="/brand">Brand studio</Link>
           </div>
           <div>
