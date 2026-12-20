@@ -78,7 +78,7 @@ export function EventQuote() {
                   {eventRates[key].hours} hours
                   {key === "wedding" && <mark className={styles.popular}>Most booked</mark>}
                   {key === "signature" && " · Print station, 20-photo teaser that night and a printed photo book"}
-                  {key === "nationwide" && " · Flight and lodging, print station, teaser that night, printed photo book and recap reel"}
+                  {key === "nationwide" && " · Second host on site all day, flight and lodging, print station, teaser that night, printed photo book and recap reel"}
                 </small>
               </span>
               <strong>{dollars(eventRates[key].price)}</strong>

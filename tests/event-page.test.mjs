@@ -53,6 +53,16 @@ test("the four public packages show the right coverage, deposit and day-of balan
   }
 });
 
+test("Nationwide includes the second host in its listed value without adding a charge", () => {
+  const terms = readFileSync(new URL("../app/events/event-terms.tsx", import.meta.url), "utf8");
+  const benefits = terms.match(/<h3>Nationwide[\s\S]*?<ul>([\s\S]*?)<\/ul>/)?.[1];
+  assert.match(benefits, /Second host on site for the full day \(\$1,400 value\)/);
+  const values = Array.from(benefits.matchAll(/\$([\d,]+) value/g), (m) => Number(m[1].replaceAll(",", "")));
+  assert.equal(values.length, 6);
+  assert.equal(values.reduce((sum, amount) => sum + amount, 0), 12200);
+  assert.equal(eventEstimate("nationwide", 0).total, 10000);
+});
+
 test("public pages and prefilled inquiries exclude private offers", () => {
   const privateOffer = /first night|founding venue|referral|refer to us/i;
   for (const file of [
