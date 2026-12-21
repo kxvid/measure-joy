@@ -179,7 +179,7 @@ export function commerceEvent(
     })),
   };
 }
-type TrackingWindow = Window & {
+export type TrackingWindow = Window & {
   gtag?: (...args: unknown[]) => void;
   fbq?: (...args: unknown[]) => void;
   [key: `ga-disable-${string}`]: boolean;

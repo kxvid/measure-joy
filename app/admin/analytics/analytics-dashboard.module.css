@@ -235,6 +235,29 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
 }
+.activity {
+  scroll-margin-top: 5rem;
+  align-items: start;
+}
+.activity .table tbody th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.activity .videoRows tr:first-child > * {
+  padding-bottom: 4px;
+  font-weight: 600;
+}
+.activity .videoRows tr + tr > * {
+  border: 0;
+  padding-top: 0;
+  padding-bottom: 3px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.activity .videoRows tr:last-child > * {
+  padding-bottom: 12px;
+}
 .shareLinks {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -407,6 +430,9 @@
   .table th,
   .table td {
     padding: 11px 16px;
+  }
+  .activity .table .numeric {
+    padding-left: 4px;
   }
   .dailyDetails summary {
     margin: 0 16px;

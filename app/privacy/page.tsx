@@ -11,7 +11,7 @@ export default function PrivacyPage() {
     <PolicyPage
       title="Privacy Policy"
       path="/privacy"
-      updated="December 19, 2026"
+      updated="December 21, 2026"
     >
       <div className="prose prose-neutral dark:prose-invert max-w-none space-y-8">
         <section>
@@ -82,8 +82,10 @@ export default function PrivacyPage() {
             Essential cookies support sign-in and checkout. We also use Vercel
             Analytics for aggregate site usage. With your permission, Google
             Analytics measures page views and shopping events, including product
-            views, bag changes, checkout starts, and confirmed purchases. These
-            events use product identifiers and order values; we do not send your
+            views, bag changes, checkout starts, and confirmed purchases. We also
+            count which testimonial videos visitors start and finish and which
+            event FAQs they open. We use fixed codes for the videos and questions.
+            Shopping events use product identifiers and order values. We do not send your
             name, email, address, form contents, or checkout links to Google Analytics.
             Google Signals and advertising personalization are disabled.
           </p>

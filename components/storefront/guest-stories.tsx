@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Play } from "lucide-react";
+import { trackGuestInteraction } from "@/lib/guest-analytics";
+import type { TestimonialId } from "@/lib/guest-engagement";
 import styles from "./guest-stories.module.css";
 
-const events = [
+const events: Array<{ name: string; when: string; clips: Clip[] }> = [
   {
     name: "SÜPAFIT Run Club", when: "Dec 19, 2026",
     clips: [
@@ -39,13 +41,16 @@ const events = [
   },
 ];
 
-type Clip = { id: string; name: string; role?: string; duration: string; quote: string; note?: string };
+type Clip = { id: TestimonialId; name: string; role?: string; duration: string; quote: string; note?: string };
 
 // Keep native playback available before hydration and when scripting is off.
 const subscribe = () => () => {};
 
 function GuestVideo({ clip, enhanced }: { clip: Clip; enhanced: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
+  // null before playback, false for an unmeasured play, true for a measured one.
+  // Resume and buffering can both fire playing again before a single ended.
+  const measuredPlay = useRef<boolean | null>(null);
   const [started, setStarted] = useState(false);
   const [failed, setFailed] = useState(false);
   const source = `/testimonials/${clip.id}`;
@@ -66,7 +71,17 @@ function GuestVideo({ clip, enhanced }: { clip: Clip; enhanced: boolean }) {
         <video ref={video} width={720} height={1280} aria-label={`${clip.name}, captioned video`}
           src={`${source}.mp4`} poster={`${source}.webp`} preload="none" playsInline
           tabIndex={enhanced && !started ? -1 : 0} controls={!enhanced || started}
-          onPlay={() => setStarted(true)} onError={() => setFailed(true)} />
+          onPlay={() => setStarted(true)}
+          onPlaying={() => {
+            measuredPlay.current ??= trackGuestInteraction({ type: "video", id: clip.id, action: "start" });
+          }}
+          onEnded={() => {
+            if (measuredPlay.current) {
+              trackGuestInteraction({ type: "video", id: clip.id, action: "complete" });
+            }
+            measuredPlay.current = null;
+          }}
+          onError={() => setFailed(true)} />
         {enhanced && !started && !failed && (
           <button type="button" className={styles.play} onClick={play}
             aria-label={`Play ${clip.name} with sound, ${clip.duration}`}>

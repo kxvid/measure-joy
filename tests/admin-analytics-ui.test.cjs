@@ -14,6 +14,7 @@ const report = () => ({
   channels: [{ channel: 'instagram / social', users: 3, sessions: 4, purchases: 0, revenue: 0 }],
   pages: [{ path: '/shop', views: 8, users: 3 }],
   products: [{ itemId: 'prod_Camera', views: 5, addToCarts: 1, purchases: 0, revenue: 0 }],
+  engagement: { videos: [], faqs: [] },
   warnings: [],
 })
 
@@ -77,6 +78,57 @@ test('report renders calendar dates, finite comparisons, accessible chart data, 
   assert.match(markup, /method="get"/)
   assert.match(markup, /View Stripe orders for sales totals/)
   assert.doesNotMatch(markup, /NaN|Infinity|method="post"|API key|Deploy|Publish/)
+})
+
+test('video totals combine pages, retain page counts and rank by starts, and FAQs rank by opens', () => {
+  const { AnalyticsDashboard } = makeLoader()('app/admin/analytics/analytics-dashboard.tsx')
+  const value = report()
+  value.engagement = {
+    videos: [
+      { id: 'mindy', page: '/events', starts: 800, completions: 512 },
+      { id: 'riza', page: '/events', starts: 600, completions: 244 },
+      { id: 'riza', page: '/rentals', starts: 450, completions: 100 },
+    ],
+    faqs: [{ id: 'photos', opens: 15 }, { id: 'booking', opens: 25 }],
+  }
+  const markup = renderToStaticMarkup(React.createElement(AnalyticsDashboard, { report: value }))
+  assert.match(markup, /id="guest-activity"/)
+  assert.match(markup, /play or replay counts once/)
+  assert.match(markup, /Answers shown by default are excluded/)
+  assert.match(markup, /through yesterday/)
+  assert.match(markup, /visitors who allow analytics/)
+  assert.doesNotMatch(markup, /mj_faq|mj_video|No testimonial plays|No FAQ opens/)
+  const rows = [...markup.split('id="guest-activity"')[1].split('id="share-links"')[0].matchAll(/<tr>(.*?)<\/tr>/g)]
+    .map(([, row]) => [...row.matchAll(/<t[dh][^>]*>([^<]+)<\/t[dh]>/g)].map(([, cell]) => cell))
+  assert.deepEqual(rows, [
+    ['Video', 'Starts', 'Finishes'],
+    ['Riza · SÜPAFIT', '1,050', '344'],
+    ['Events', '600', '244'],
+    ['Rentals', '450', '100'],
+    ['Mindy · SÜPAFIT', '800', '512'],
+    ['Events', '800', '512'],
+    ['Question', 'Opens'],
+    ['How do we book?', '25'],
+    ['When do we get our photos?', '15'],
+  ])
+})
+
+test('guest engagement distinguishes empty, partial and unavailable data without hiding other reports', () => {
+  const { AnalyticsDashboard } = makeLoader()('app/admin/analytics/analytics-dashboard.tsx')
+  const render = engagement => renderToStaticMarkup(React.createElement(AnalyticsDashboard, {
+    report: { ...report(), engagement, current: { users: 0, sessions: 0, views: 0, purchases: 0, revenue: 0 } },
+  }))
+  const empty = render({ videos: [], faqs: [] })
+  assert.match(empty, /No testimonial plays were reported/)
+  assert.match(empty, /No FAQ opens were reported/)
+  const partial = render({ videos: [], faqs: [{ id: 'travel', opens: 1 }] })
+  assert.match(partial, /Do you travel\?/)
+  assert.match(partial, /No testimonial plays were reported/)
+  assert.doesNotMatch(partial, /No activity reported for this period|No FAQ opens/)
+  const unavailable = render(null)
+  assert.match(unavailable, /couldn’t load testimonial and FAQ activity/)
+  assert.doesNotMatch(unavailable, /No testimonial plays|No FAQ opens/)
+  assert.match(unavailable, /prod_Camera/)
 })
 
 test('negative observed revenue uses a signed dollar change without reversing the comparison', () => {

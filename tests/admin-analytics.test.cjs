@@ -169,7 +169,7 @@ test('configured reports use read-only scopes, fixed endpoints, bounded presets 
   assert.equal(h.authOptions[0].transporterOptions.timeout, 8000);
   assert.equal(h.authOptions[0].transporterOptions.retry, false);
   const requests = h.calls.flatMap(({ body }) => body.requests);
-  assert.equal(requests.length, 6);
+  assert.deepEqual(h.calls.map(call => call.body.requests.length), [5, 2]);
   for (const call of h.calls) {
     assert.equal(call.init.method, 'POST');
     assert.equal(call.init.cache, 'no-store');
@@ -186,6 +186,130 @@ test('configured reports use read-only scopes, fixed endpoints, bounded presets 
   const items = requests.find(({ dimensions }) => dimensions?.some(({ name }) => name === 'itemId'));
   assert.deepEqual(Array.from(items.metrics, ({ name }) => name), ['itemsViewed', 'itemsAddedToCart', 'itemsPurchased', 'itemRevenue']);
   assert.doesNotMatch(JSON.stringify(result), /mock-access-token|mock-private-key|private-project|client_email|private_key|token_uri/);
+});
+
+test('the engagement query covers all videos and FAQs on the public rental pages for the selected period', async () => {
+  const h = harness();
+  const { faqEvent, faqLabels, testimonialLabels, videoEvent } = h.load('lib/guest-engagement.ts');
+  const events = [
+    ...Object.keys(testimonialLabels).flatMap(id => [videoEvent(id, 'start'), videoEvent(id, 'complete')]),
+    ...Object.keys(faqLabels).map(faqEvent),
+  ];
+  const { report } = await h.load('lib/admin-analytics.ts').getAdminAnalytics(90);
+  const query = h.calls[1].body.requests[1];
+  assert.deepEqual(query.dateRanges, [{ startDate: report.period.startDate, endDate: report.period.endDate }]);
+  assert.deepEqual(query.dimensions, [{ name: 'eventName' }, { name: 'pagePath' }]);
+  assert.deepEqual(query.metrics, [{ name: 'eventCount' }]);
+  const filters = Object.fromEntries(query.dimensionFilter.andGroup.expressions.map(({ filter }) => [filter.fieldName, filter.inListFilter]));
+  assert.deepEqual(filters.hostName, { values: ['www.measurejoy.org', 'measurejoy.org'], caseSensitive: false });
+  assert.deepEqual(filters.pagePath, { values: ['/events', '/events/', '/rentals', '/rentals/'], caseSensitive: true });
+  assert.deepEqual(filters.eventName, { values: events, caseSensitive: true });
+  assert.equal(new Set(events).size, 18);
+  assert.ok(query.limit >= filters.pagePath.values.length * events.length);
+  assert.equal(query.returnPropertyQuota, true);
+});
+
+function withEngagement(rows, metadata = {}) {
+  return (report, request) => request.dimensions[0]?.name === 'eventName' ? {
+    ...report,
+    rows: rows.map(([event, page, count]) => ({
+      dimensionValues: [{ value: event }, { value: page }],
+      metricValues: [{ value: String(count) }],
+    })),
+    rowCount: rows.length,
+    metadata: { ...report.metadata, ...metadata },
+  } : { ...report, rows: [], rowCount: 0 };
+}
+
+test('only known engagement on the right page is counted, without combining the two video placements', async () => {
+  const h = harness({ report: withEngagement([
+    ['mj_video_01_start', '/events', 5],
+    ['mj_video_01_start', '/events/', 2],
+    ['mj_video_01_complete', '/events/', 3],
+    ['mj_video_01_start', '/rentals', 4],
+    ['mj_video_05_complete', '/rentals/', 1],
+    ['mj_faq_cameras_open', '/events', 7],
+    ['mj_faq_cameras_open', '/events/', 1],
+    ['mj_faq_late_open', '/events', 3],
+    ['mj_faq_travel_open', '/events', 0],
+    ['mj_faq_cameras_open', '/rentals', 100],
+    ['mj_video_01_start', '/events//', 100],
+    ['mj_video_01_start', '/event', 100],
+    ['mj_video_01_start', '/events?email=private@example.com', 100],
+    ['mj_video_01_start', '/admin/events', 100],
+    ['mj_video_01_start', '/rentals#testimonials', 100],
+    ['mj_video_01_start\n', '/rentals', 100],
+    ['MJ_VIDEO_01_START', '/rentals', 100],
+    ['mj_video_99_start', '/rentals', 100],
+    ['mj_faq_private_open', '/events', 100],
+    ['(other)', '/events', 1],
+  ], { subjectToThresholding: true, dataLossFromOtherRow: true }) });
+  const result = await h.load('lib/admin-analytics.ts').getAdminAnalytics(7);
+  assert.equal(result.status, 'ready');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.report.engagement)), {
+    videos: [
+      { id: 'robert', page: '/events', starts: 7, completions: 3 },
+      { id: 'robert', page: '/rentals', starts: 4, completions: 0 },
+      { id: 'engagement', page: '/rentals', starts: 0, completions: 1 },
+    ],
+    faqs: [{ id: 'cameras', opens: 8 }, { id: 'late', opens: 3 }],
+  });
+  assert.ok(result.report.warnings.some(message => /withhold/.test(message)));
+  assert.ok(result.report.warnings.some(message => /grouped/.test(message)));
+  assert.doesNotMatch(JSON.stringify(result), /private@example|mj_video|mj_faq/);
+});
+
+test('unrelated rows leave both engagement tables empty', async () => {
+  const h = harness({ report: withEngagement([['page_view', '/events', 20], ['mj_faq_hours_open', '/rentals', 1]]) });
+  const result = await h.load('lib/ga4-reporting.ts').loadGa4Report(7);
+  assert.equal(result.status, 'empty');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.report.engagement)), { videos: [], faqs: [] });
+});
+
+test('invalid engagement fields and counts leave other reports intact and cannot become zero activity', async () => {
+  for (const change of [
+    report => ({ ...report, metricHeaders: [{ name: 'activeUsers' }] }),
+    report => ({ ...report, dimensionHeaders: [] }),
+    report => ({ ...report, rows: [], rowCount: 1 }),
+    report => ({ ...report, rows: null }),
+    report => ({ ...report, metadata: { currencyCode: 'CAD' } }),
+    report => withEngagement([['mj_video_02_start', '/rentals', -1]])(report, { dimensions: report.dimensionHeaders }),
+    report => withEngagement([
+      ['mj_video_02_start', '/rentals', Number.MAX_SAFE_INTEGER],
+      ['mj_video_02_start', '/rentals/', 1],
+    ])(report, { dimensions: report.dimensionHeaders }),
+  ]) {
+    const h = harness({ report: (report, request) => request.dimensions[0]?.name === 'eventName' ? change(report) : report });
+    const result = await h.load('lib/ga4-reporting.ts').loadGa4Report(7);
+    assert.equal(result.status, 'ready');
+    assert.equal(result.report.engagement, null);
+    assert.equal(result.report.products[0].itemId, 'prod_Camera1');
+    assert.equal(result.report.current.users, 10);
+    assert.equal(h.calls.length, 2);
+  }
+});
+
+test('a rejected engagement batch falls back to product reporting only for invalid queries', async () => {
+  for (const status of [400, 403, 429, 500]) {
+    const h = harness({ transport: call => {
+      const requests = call.body.requests;
+      if (requests.some(req => req.dimensions[0]?.name === 'eventName'))
+        return Response.json({ error: { message: 'private failure' } }, { status });
+      return Response.json({ reports: requests.map(request => reportFor(request)) });
+    } });
+    const result = await h.load('lib/ga4-reporting.ts').loadGa4Report(7);
+    if (status === 400) {
+      assert.equal(result.status, 'ready');
+      assert.equal(result.report.engagement, null);
+      assert.equal(result.report.products[0].itemId, 'prod_Camera1');
+      assert.equal(h.calls.length, 3);
+      assert.deepEqual(h.calls[2].body.requests, [h.calls[1].body.requests[0]]);
+    } else {
+      assert.equal(result.status, 'error');
+      assert.equal(h.calls.length, 2);
+    }
+    assert.doesNotMatch(JSON.stringify(result), /private failure/);
+  }
 });
 
 test('cached reports still require authorization and expire after five minutes', async () => {
