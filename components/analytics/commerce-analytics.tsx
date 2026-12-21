@@ -230,7 +230,8 @@ function CommerceAnalyticsControls({ nonce }: { nonce?: string }) {
         <section className="privacy-banner" aria-label="Optional cookies">
           <strong>A little choice about cookies.</strong>
           <p>
-            With your permission, we measure shopping activity
+            With your permission, we measure shopping activity, testimonial
+            video plays, and FAQ opens
             {config.meta ? " and use Meta to measure advertising" : ""}.
             Essential checkout features work either way.{" "}
             <a href="/privacy">Privacy policy</a>

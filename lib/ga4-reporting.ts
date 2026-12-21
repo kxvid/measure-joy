@@ -3,10 +3,19 @@ import { JWT } from "google-auth-library";
 import type {
   AnalyticsReport,
   AnalyticsReportResult,
+  GuestEngagement,
   ReportDays,
   ReportPeriod,
   ReportTotals,
 } from "./analytics-report-types";
+import {
+  faqEvent,
+  faqLabels,
+  testimonialLabels,
+  videoEvent,
+  type FaqId,
+  type TestimonialId,
+} from "./guest-engagement";
 
 const API = "https://analyticsdata.googleapis.com/v1beta";
 const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
@@ -84,6 +93,27 @@ function configuration(): Config | null {
   }
 }
 
+const videoIds = Object.keys(testimonialLabels) as TestimonialId[];
+const faqIds = Object.keys(faqLabels) as FaqId[];
+const guestEvents = [
+  ...videoIds.flatMap((id) => [
+    videoEvent(id, "start"),
+    videoEvent(id, "complete"),
+  ]),
+  ...faqIds.map(faqEvent),
+];
+const guestPages = ["/events", "/rentals"] as const;
+const guestPaths = guestPages.flatMap((page) => [page, `${page}/`]);
+
+function inList(fieldName: string, values: string[], caseSensitive = true) {
+  return { filter: { fieldName, inListFilter: { values, caseSensitive } } };
+}
+const hostFilter = inList(
+  "hostName",
+  ["www.measurejoy.org", "measurejoy.org"],
+  false,
+);
+
 type Preset = {
   dimensions: string[];
   metrics: string[];
@@ -92,6 +122,7 @@ type Preset = {
   limit: number;
   sort: string;
   ascending?: boolean;
+  filters?: ReturnType<typeof inList>[];
 };
 export function reportPresets(period: ReportPeriod): Preset[] {
   const range = { startDate: period.startDate, endDate: period.endDate };
@@ -150,6 +181,18 @@ export function reportPresets(period: ReportPeriod): Preset[] {
       limit: 10,
       sort: "itemsViewed",
     },
+    {
+      ...range,
+      dimensions: ["eventName", "pagePath"],
+      metrics: ["eventCount"],
+      filters: [
+        inList("eventName", guestEvents),
+        inList("pagePath", guestPaths),
+      ],
+      // Include every event/path combination, even the least opened FAQ.
+      limit: guestEvents.length * guestPaths.length,
+      sort: "eventCount",
+    },
   ];
 }
 function reportRequest(preset: Preset) {
@@ -157,15 +200,9 @@ function reportRequest(preset: Preset) {
     dateRanges: [{ startDate: preset.startDate, endDate: preset.endDate }],
     dimensions: preset.dimensions.map((name) => ({ name })),
     metrics: preset.metrics.map((name) => ({ name })),
-    dimensionFilter: {
-      filter: {
-        fieldName: "hostName",
-        inListFilter: {
-          values: ["www.measurejoy.org", "measurejoy.org"],
-          caseSensitive: false,
-        },
-      },
-    },
+    dimensionFilter: preset.filters
+      ? { andGroup: { expressions: [hostFilter, ...preset.filters] } }
+      : hostFilter,
     orderBys: [
       {
         ...(preset.dimensions.includes(preset.sort)
@@ -180,6 +217,7 @@ function reportRequest(preset: Preset) {
   };
 }
 class ReportingError extends Error {}
+class InvalidQueryError extends ReportingError {}
 function object(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new ReportingError(
@@ -290,7 +328,15 @@ function parseReport(
     throw new ReportingError(
       "Google returned different report fields than expected. Please try again later.",
     );
-  const rows = array(report.rows || []);
+  const rows = array(report.rows === undefined ? [] : report.rows);
+  // Filtered engagement covers the entire set of allowed combinations.
+  // Unlike a top-ten report, it should never have omitted rows.
+  if (
+    preset.filters &&
+    report.rowCount !== undefined &&
+    report.rowCount !== rows.length
+  )
+    throw new ReportingError("Google returned an incomplete activity report.");
   if (rows.length > preset.limit)
     throw new ReportingError(
       "Google returned an unexpectedly large report. Please try again later.",
@@ -307,7 +353,12 @@ function parseReport(
         "Google returned an unreadable report. Please try again later.",
       );
     return {
-      dimensions: dims.map((x) => label(object(x).value)),
+      dimensions: dims.map((x) => {
+        const raw = object(x).value;
+        const clean = label(raw);
+        // Never turn a malformed identifier into a valid event or path.
+        return preset.filters && raw !== clean ? "" : clean;
+      }),
       values: values.map((x, i) =>
         metric(object(x).value, /Revenue$/.test(preset.metrics[i])),
       ),
@@ -333,6 +384,10 @@ async function batch(
     },
   );
   if (!response.ok) {
+    if (response.status === 400)
+      throw new InvalidQueryError(
+        "Google Analytics could not process this report. Please check the reporting connection.",
+      );
     if (response.status === 401 || response.status === 403)
       throw new ReportingError(
         "The reporting connection cannot access this Google Analytics property. Ask the owner to check its read-only access.",
@@ -363,6 +418,38 @@ function totals(rows: ParsedRow[]): ReportTotals {
     rows[0]?.values || [];
   return { users, sessions, views, purchases, revenue };
 }
+
+function guestEngagement(rows: ParsedRow[]): GuestEngagement {
+  // Only return known IDs. Keep each video's two placements separate and
+  // combine GA4 rows for URLs with and without a trailing slash.
+  function count(event: string, page: string) {
+    let total = 0;
+    for (const { dimensions: [name, path], values: [value] } of rows) {
+      if (name === event && (path === page || path === `${page}/`))
+        total += value;
+    }
+    if (!Number.isSafeInteger(total))
+      throw new ReportingError("Google returned an invalid activity count.");
+    return total;
+  }
+  const videos = videoIds.flatMap((id) =>
+    guestPages.map((page) => ({
+      id,
+      page,
+      starts: count(videoEvent(id, "start"), page),
+      completions: count(videoEvent(id, "complete"), page),
+    })),
+  );
+  const faqs = faqIds.map((id) => ({
+    id,
+    opens: count(faqEvent(id), "/events"),
+  }));
+  return {
+    videos: videos.filter(({ starts, completions }) => starts || completions),
+    faqs: faqs.filter(({ opens }) => opens),
+  };
+}
+
 async function fetchReport(
   config: Config,
   period: ReportPeriod,
@@ -380,15 +467,38 @@ async function fetchReport(
         "The Google reporting connection is unavailable. Ask the owner to check its configuration.",
       );
     const presets = reportPresets(period);
-    // GA4 permits at most five reports in one batch. No automatic retry loop.
-    const raw = [
-      ...(await batch(config.propertyId, token, presets.slice(0, 5))),
-      ...(await batch(config.propertyId, token, presets.slice(5))),
-    ];
+    // GA4 permits at most five reports in one batch. If GA4 rejects the
+    // combined query, keep product reporting available without retrying
+    // quota, permission, or network failures.
+    const raw = await batch(config.propertyId, token, presets.slice(0, 5));
+    let guestReport: unknown;
+    try {
+      const [products, guest] = await batch(
+        config.propertyId,
+        token,
+        presets.slice(5),
+      );
+      raw.push(products);
+      guestReport = guest;
+    } catch (error) {
+      if (!(error instanceof InvalidQueryError)) throw error;
+      raw.push(...(await batch(config.propertyId, token, [presets[5]])));
+    }
     const warnings = new Set<string>();
     const rows = raw.map((report, i) =>
       parseReport(report, presets[i], warnings),
     );
+    let engagement: GuestEngagement | null = null;
+    if (guestReport !== undefined) {
+      try {
+        engagement = guestEngagement(
+          parseReport(guestReport, presets[6], warnings),
+        );
+      } catch (error) {
+        if (!(error instanceof ReportingError)) throw error;
+        // The dashboard distinguishes an unavailable section from no activity.
+      }
+    }
     const dailyMap = new Map(
       rows[2].map((row) => {
         const date = row.dimensions[0];
@@ -445,11 +555,14 @@ async function fetchReport(
         purchases: r.values[2],
         revenue: r.values[3],
       })),
+      engagement,
       warnings: [...warnings],
     };
     const hasData =
       Object.values(report.current).some((value) => value !== 0) ||
-      rows.slice(2).some((section) => section.length > 0);
+      rows.slice(2).some((section) => section.length > 0) ||
+      engagement?.videos.length ||
+      engagement?.faqs.length;
     return { status: hasData ? "ready" : "empty", report };
   } catch (error) {
     return {

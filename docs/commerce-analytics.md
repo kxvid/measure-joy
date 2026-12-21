@@ -18,6 +18,16 @@ Purchases are best-effort browser measurement, not the financial ledger. Consent
 
 Meta setup was deferred at the user's request. Its public ID remains unset, and no Meta script loads. The prepared integration intentionally excludes query-bearing pages and checkout returns; do not claim Meta purchase attribution without a separately verified implementation and updated privacy disclosure.
 
+## Testimonial and FAQ activity
+
+The guest activity section in [Analytics](https://www.measurejoy.org/admin/analytics#guest-activity) uses the same optional GA4 consent as shopping events. The site sends only fixed event codes and sanitized page context on the two public production hosts. It sends no speaker names, media filenames, FAQ text or visitor identifiers in the custom event fields. The private gallery at `/event` is excluded.
+
+- Each of the five clips has a permanent code in `lib/guest-engagement.ts`. On `/events` and `/rentals`, `mj_video_01_start` through `mj_video_05_start` count actual playback. Pausing, buffering and resuming do not add plays. Replaying after the end starts a new play.
+- The corresponding `_complete` event counts a measured play that reaches the end while analytics is allowed. Seeking can skip footage, so reaching the end does not prove every second was watched.
+- On `/events`, `mj_faq_<key>_open` counts a visitor opening or reopening one of the eight questions. The initial open answer, automatic expansion, closing a question and the package disclosure are excluded.
+
+Keep codes stable when reordering or rewording content. Assign new codes to new recordings or different questions to preserve the meaning of older reports. Check event collection with outbound analytics requests intercepted so test plays stay out of the public totals.
+
 ## Campaign links
 
 Use consistent lower-case labels; these three bounded fields are the only forwarded campaign parameters:

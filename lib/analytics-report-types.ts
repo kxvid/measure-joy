@@ -1,3 +1,5 @@
+import type { FaqId, TestimonialId } from "./guest-engagement";
+
 export type ReportDays = 7 | 30 | 90;
 export type ReportPeriod = {
   days: ReportDays;
@@ -13,6 +15,15 @@ export type ReportTotals = {
   views: number;
   purchases: number;
   revenue: number;
+};
+export type GuestEngagement = {
+  videos: Array<{
+    id: TestimonialId;
+    page: "/events" | "/rentals";
+    starts: number;
+    completions: number;
+  }>;
+  faqs: Array<{ id: FaqId; opens: number }>;
 };
 export type AnalyticsReport = {
   period: ReportPeriod;
@@ -41,6 +52,8 @@ export type AnalyticsReport = {
     purchases: number;
     revenue: number;
   }>;
+  // Empty arrays mean no reported activity. Null means GA4 could not report it.
+  engagement: GuestEngagement | null;
   warnings: string[];
 };
 export type AnalyticsReportResult =

@@ -3,8 +3,17 @@ import Link from "next/link";
 import { ChartNoAxesCombined, Clock3, Info, RefreshCw } from "lucide-react";
 import styles from "./analytics-dashboard.module.css";
 
-import type { AnalyticsReport, ReportDays } from "@/lib/analytics-report-types";
+import type {
+  AnalyticsReport,
+  GuestEngagement,
+  ReportDays,
+} from "@/lib/analytics-report-types";
 import { CAMPAIGN_LINKS } from "@/lib/campaign-links";
+import {
+  faqLabels,
+  testimonialLabels,
+  type TestimonialId,
+} from "@/lib/guest-engagement";
 
 type DailyPoint = AnalyticsReport["daily"][number];
 
@@ -107,6 +116,106 @@ function ReportTable({
       aria-label={label}
     >
       <table className={styles.table}>{children}</table>
+    </div>
+  );
+}
+
+function GuestActivity({ activity }: { activity: GuestEngagement | null }) {
+  if (!activity) {
+    return (
+      <div id="guest-activity" className={styles.notice} role="status">
+        <Info size={18} aria-hidden="true" />
+        <p>
+          Google Analytics couldn’t load testimonial and FAQ activity. Try
+          again in a few minutes.
+        </p>
+      </div>
+    );
+  }
+
+  const videos = (Object.keys(testimonialLabels) as TestimonialId[])
+    .map((id) => {
+      const pages = activity.videos.filter((video) => video.id === id);
+      return {
+        id,
+        pages,
+        starts: pages.reduce((sum, page) => sum + page.starts, 0),
+        finishes: pages.reduce((sum, page) => sum + page.completions, 0),
+      };
+    })
+    .filter((video) => video.pages.length)
+    .sort((a, b) => b.starts - a.starts || b.finishes - a.finishes);
+  const questions = activity.faqs
+    .filter(({ id }) => Object.hasOwn(faqLabels, id))
+    .sort((a, b) => b.opens - a.opens);
+
+  return (
+    <div id="guest-activity" className={`${styles.tableGrid} ${styles.activity}`}>
+      <Panel
+        id="testimonial-videos"
+        title="Testimonial videos"
+        description="Each play or replay counts once, even if someone pauses and resumes. A finish means the video reached the end."
+      >
+        {videos.length ? (
+          <ReportTable label="Testimonial totals and activity by page">
+            <thead>
+              <tr>
+                <th scope="col">Video</th>
+                <th scope="col" className={styles.numeric}>Starts</th>
+                <th scope="col" className={styles.numeric}>Finishes</th>
+              </tr>
+            </thead>
+            {videos.map((video) => (
+              <tbody key={video.id} className={styles.videoRows}>
+                <tr>
+                  <th scope="rowgroup">{testimonialLabels[video.id]}</th>
+                  <td className={styles.numeric}>{number.format(video.starts)}</td>
+                  <td className={styles.numeric}>{number.format(video.finishes)}</td>
+                </tr>
+                {video.pages.map(({ page, starts, completions }) => (
+                  <tr key={page}>
+                    <th scope="row">{page === "/events" ? "Events" : "Rentals"}</th>
+                    <td className={styles.numeric}>{number.format(starts)}</td>
+                    <td className={styles.numeric}>{number.format(completions)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </ReportTable>
+        ) : (
+          <p className={styles.tableEmpty}>
+            No testimonial plays were reported for this period.
+          </p>
+        )}
+      </Panel>
+      <Panel
+        id="event-faqs"
+        title="Event FAQs"
+        description="We count questions visitors open on the Events page, including repeat opens. Answers shown by default are excluded."
+      >
+        {questions.length ? (
+          <ReportTable label="Event FAQ opens by question">
+            <thead>
+              <tr>
+                <th scope="col">Question</th>
+                <th scope="col" className={styles.numeric}>Opens</th>
+              </tr>
+            </thead>
+            <tbody>
+              {questions.map(({ id, opens }) => (
+                <tr key={id}>
+                  <th scope="row">{faqLabels[id]}</th>
+                  <td className={styles.numeric}>{number.format(opens)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </ReportTable>
+        ) : (
+          <p className={styles.tableEmpty}>
+            No FAQ opens were reported for this period.
+          </p>
+        )}
+      </Panel>
     </div>
   );
 }
@@ -275,7 +384,7 @@ export function ReportHeading({ days }: { days: ReportDays }) {
       <div>
         <h1>Analytics</h1>
         <p className={styles.intro}>
-          See how people find Measure Joy and explore the shop.
+          See how people find Measure Joy, shop for cameras and explore rentals.
         </p>
       </div>
       <form action="/admin/analytics" method="get" className={styles.filter}>
@@ -358,7 +467,9 @@ export function AnalyticsDashboard({
     report.current.sessions === 0 &&
     report.current.views === 0 &&
     report.current.purchases === 0 &&
-    report.current.revenue === 0;
+    report.current.revenue === 0 &&
+    !report.engagement?.videos.length &&
+    !report.engagement?.faqs.length;
   return (
     <div className={styles.report}>
       <ReportHeading days={report.period.days} />
@@ -393,8 +504,9 @@ export function AnalyticsDashboard({
       <div className={styles.notice}>
         <Info size={18} aria-hidden="true" />
         <p>
-          These reports cover visitors who allow analytics. Recent activity may
-          still be processing. Recorded purchases and revenue can differ from
+          Reports run through yesterday and cover visitors who allow analytics.
+          Google Analytics can take 24–48 hours to show recent
+          activity. Recorded purchases and revenue can differ from
           actual sales.{" "}
           <Link href="/admin/orders">View Stripe orders for sales totals.</Link>
         </p>
@@ -518,6 +630,7 @@ export function AnalyticsDashboard({
           )}
         </Panel>
       </div>
+      <GuestActivity activity={report.engagement} />
       <ShareLinks />
       <Panel
         id="product-performance"
