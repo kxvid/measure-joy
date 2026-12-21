@@ -4,17 +4,10 @@ import styles from "./event-terms.module.css";
 
 export function EventTerms() {
   return (
-    <section className={styles.terms} aria-labelledby="terms-title">
+    <section className={styles.terms} id="faq" aria-labelledby="terms-title">
       <div>
-        <h2 id="terms-title">Good to know</h2>
-        <p>Our promise is 5 working cameras, a backup camera on site, and your gallery the next day.</p>
-      </div>
-      <div>
-        <details open>
-          <summary>How to book <ChevronDown aria-hidden="true" /></summary>
-          <p>We send a short contract before you book. Your date is held when the deposit is paid.</p>
-          <p>50% deposit holds your date. The rest is due the day of the event. Pay by Stripe, Zelle, Venmo, PayPal, or card.</p>
-        </details>
+        <h2 id="terms-title">Event FAQs</h2>
+        <p>Christian stays on site to help guests check out and return cameras.</p>
         <details>
           <summary>Signature and Nationwide <ChevronDown aria-hidden="true" /></summary>
           <h3>Signature · {dollars(eventRates.signature.price)}</h3>
@@ -37,28 +30,47 @@ export function EventTerms() {
           </ul>
           <p>Over $12,000 in total value. Full list on request.</p>
         </details>
+      </div>
+      <div>
+        <details open>
+          <summary>How many cameras do we get? <ChevronDown aria-hidden="true" /></summary>
+          <p>Five guest cameras, plus a backup. Your guests pass them around all night.</p>
+          <p>We need one small table or a small tent space for camera pickup and return.</p>
+        </details>
         <details>
-          <summary>Add-ons <ChevronDown aria-hidden="true" /></summary>
-          <p>{dollars(extraHour)} per extra hour. On site prints are {dollars(printFee)} for up to 100 prints.
-            Signature and Nationwide include an on site print station.</p>
+          <summary>How long do you stay? <ChevronDown aria-hidden="true" /></summary>
+          <p>Up to {eventRates.standard.hours} hours. An extra hour is {dollars(extraHour)}.</p>
+          <p>That’s for event nights, weddings and corporate events. Signature includes up to {eventRates.signature.hours} hours and Nationwide up to {eventRates.nationwide.hours} hours.</p>
+        </details>
+        <details>
+          <summary>When do we get our photos? <ChevronDown aria-hidden="true" /></summary>
+          <p>The full gallery is ready the next day.</p>
+          <p>Guests can use the gallery link to view and download their photos.</p>
+        </details>
+        <details>
+          <summary>How do we book? <ChevronDown aria-hidden="true" /></summary>
+          <p>A 50% deposit holds your date. The rest is due the day of the event.</p>
+          <p>We send a short contract before you book. Pay by Stripe, Zelle, Venmo, PayPal, or card.</p>
+        </details>
+        <details>
+          <summary>What if a camera breaks or gets lost? <ChevronDown aria-hidden="true" /></summary>
+          <p>Normal wear and small drops are covered. A lost camera is $250.</p>
+          <p>The fee in your contract is per lost camera. Insurance and coverage details on request.</p>
+        </details>
+        <details>
+          <summary>Can we get prints? <ChevronDown aria-hidden="true" /></summary>
+          <p>Yes. {dollars(printFee)} for up to 100 prints.</p>
+          <p>That’s the add-on price for event nights, weddings and corporate events. Signature and Nationwide include an on-site print station.</p>
           <p>Ask Christian about adding a photo book or a teaser gallery to an event night, wedding or corporate event.</p>
         </details>
         <details>
-          <summary>Travel and setup <ChevronDown aria-hidden="true" /></summary>
-          <p>Travel is included up to about 30 miles from Covina. Past that, we quote it before you book.
-            Nationwide includes flight and lodging.</p>
-          <p>We need one small table, or a small tent space, for check out and return. Christian stays on site the whole event.</p>
+          <summary>Do you travel? <ChevronDown aria-hidden="true" /></summary>
+          <p>Yes. Travel past 30 miles is quoted per event.</p>
+          <p>Travel within 30 miles of Covina is included. We quote longer trips before you book. Nationwide includes flight and lodging.</p>
         </details>
         <details>
-          <summary>Damage cover and lost cameras <ChevronDown aria-hidden="true" /></summary>
-          <p>Normal wear and small drops are covered. You do not pay for normal use.
-            The lost camera fee in the contract is $250 per camera.</p>
-          <p>Insurance and coverage details on request.</p>
-        </details>
-        <details>
-          <summary>Gallery delivery <ChevronDown aria-hidden="true" /></summary>
-          <p>You get the full gallery link the next day. Guests can view and download their photos.</p>
-          <p>If the gallery is ever late, you get $50 back for each day late, up to the deposit.</p>
+          <summary>What if the gallery is late? <ChevronDown aria-hidden="true" /></summary>
+          <p>You get $50 back for each day late, up to the deposit.</p>
         </details>
       </div>
     </section>

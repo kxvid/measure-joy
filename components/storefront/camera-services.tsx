@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, Images } from "lucide-react";
 import { SiteFooter, SiteHeader } from "./site-chrome";
+import { GuestStories } from "./guest-stories";
 import { dollars, eventRates } from "@/lib/camera-rates";
 import styles from "./camera-services.module.css";
 
@@ -49,6 +50,7 @@ export function CameraServices({ event, title, description, photo, alt, caption,
             </svg>
           </figure>
         </section>
+        <GuestStories />
         <section className={styles.rates} id="rates" aria-labelledby="rates-title">
           <div className={styles.rateHeading}>
             <h2 id="rates-title">{event ? "Event rates" : "Rental rates"}</h2>
