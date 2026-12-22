@@ -14,9 +14,9 @@ test("guest videos stay grouped by event without either combined reel", () => {
     [...group.matchAll(/src="\/testimonials\/([^"]+)\.mp4"/g)].map(match => match[1]),
   ]);
   assert.deepEqual(groups, [
+    ["Engagement party", ["engagement"]],
     ["SÜPAFIT Run Club", ["robert", "riza", "mindy"]],
     ["Pretty Boy DJ Club", ["club-night"]],
-    ["Engagement party", ["engagement"]],
   ]);
 });
 
