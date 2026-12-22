@@ -8,6 +8,13 @@ import styles from "./guest-stories.module.css";
 
 const events: Array<{ name: string; when: string; clips: Clip[] }> = [
   {
+    name: "Engagement party", when: "Yucca Valley · Dec 12, 2026",
+    clips: [{
+      id: "engagement", name: "The bride and groom", duration: "0:27",
+      quote: "We just had the most wonderful experience with Measure Joy.",
+    }],
+  },
+  {
     name: "SÜPAFIT Run Club", when: "Dec 19, 2026",
     clips: [
       {
@@ -30,13 +37,6 @@ const events: Array<{ name: string; when: string; clips: Clip[] }> = [
     clips: [{
       id: "club-night", name: "Club night guests", duration: "0:27",
       quote: "We took a lot of great photos.",
-    }],
-  },
-  {
-    name: "Engagement party", when: "Yucca Valley · Dec 12, 2026",
-    clips: [{
-      id: "engagement", name: "The bride and groom", duration: "0:27",
-      quote: "We just had the most wonderful experience with Measure Joy.",
     }],
   },
 ];
