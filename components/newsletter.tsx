@@ -44,13 +44,13 @@ export function Newsletter({ cms = {} }: NewsletterProps) {
       } else {
         setError(
           data.subscriptionSaved
-            ? "Your email is saved, but we couldn't confirm Christian's notification. Please retry to finish."
+            ? "We saved your email address. Please try again to finish signing up."
             : data.error || "We couldn't sign you up. Please try again.",
         );
       }
     } catch {
       setError(
-        "We couldn't confirm your signup. Please retry this submission.",
+        "We couldn't confirm your signup. Please try again.",
       );
     } finally {
       setIsLoading(false);
@@ -71,10 +71,10 @@ export function Newsletter({ cms = {} }: NewsletterProps) {
             id={`${fieldId}-heading`}
             className="font-display text-3xl font-semibold tracking-tight lg:text-4xl"
           >
-            {cms.heading || "Good cameras. First dibs."}
+            {cms.heading || "Notes from the shop."}
           </h2>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-            One weekly roundup of fresh camera finds and notes from the shop.
+            Get our weekly roundup of camera finds and shop news.
           </p>
         </div>
         <div>

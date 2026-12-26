@@ -82,8 +82,7 @@ export default function CartPage() {
               starts <em>here.</em>
             </h1>
             <p>
-              Your bag is waiting for a camera with a past and a little room for
-              your future.
+              Your bag is empty. Add a camera or accessory to see it here.
             </p>
             <Link className="commerce-button" href="/shop">
               Find your camera <ArrowUpRight size={18} />

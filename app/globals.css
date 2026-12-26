@@ -581,7 +581,8 @@ html {
   transition: transform 0.2s;
 }
 .announcement {
-  height: 30px;
+  min-height: 30px;
+  text-align: center;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2138,7 +2139,7 @@ html {
 }
 @media (max-width: 760px) {
   .announcement {
-    height: 28px;
+    min-height: 28px;
     padding: 0 5%;
     gap: 8px;
     font-size: 10px;

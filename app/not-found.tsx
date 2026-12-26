@@ -19,7 +19,7 @@ export default function NotFound() {
 
           <h1 className="text-2xl lg:text-4xl font-bold mb-4">Page Not Found</h1>
           <p className="text-muted-foreground mb-8 text-lg">
-            Oops! This page seems to have gone missing, just like that perfect shot you forgot to save.
+            Check the address or head to the shop to browse cameras and accessories.
           </p>
 
           {/* Action buttons */}

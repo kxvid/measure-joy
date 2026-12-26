@@ -49,7 +49,7 @@ function QuoteTotal({ label, total, note, link, payment }: {
       <a className="button button-dark" href={link}>
         <Mail size={18} /> Email Christian about availability
       </a>
-      <small>Opens your email app. Add your dates and send to <a href={link}>{bookingEmail}</a>.</small>
+      <small>Add your dates to the email draft, then send it to <a href={link}>{bookingEmail}</a>.</small>
     </div>
   );
 }
@@ -92,7 +92,7 @@ export function EventQuote() {
         {!plan.printStation && (
           <label>
             <input type="checkbox" checked={prints} onChange={(e) => setPrints(e.target.checked)} />
-            <span>On site prints<small>Up to 100 prints</small></span>
+            <span>On-site prints<small>Up to 100 prints</small></span>
             <strong>+{dollars(printFee)}</strong>
           </label>
         )}

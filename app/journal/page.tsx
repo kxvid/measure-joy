@@ -21,7 +21,7 @@ export default function JournalPage() {
       <EditorialHeading
         label="The Measure Joy journal"
         title="Field notes."
-        description="A little inspiration for what happens on the other side of the lens."
+        description="Camera guides, shooting tips and stories from the world of Y2K photography."
       />
       <section className="ed-section" aria-label="Journal stories">
         {featuredPost && (

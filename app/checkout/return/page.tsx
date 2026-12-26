@@ -67,11 +67,11 @@ function CheckoutReturnContent() {
               </div>
               <p className="eyebrow">ONE LITTLE MOMENT</p>
               <h1>
-                Checking the
+                Checking your
                 <br />
-                <em>good news.</em>
+                <em>payment.</em>
               </h1>
-              <p role="status">We’re checking your payment with Stripe.</p>
+              <p role="status">Please wait while we check with Stripe.</p>
             </>
           ) : complete ? (
             <>
@@ -85,8 +85,7 @@ function CheckoutReturnContent() {
                 are <em>coming.</em>
               </h1>
               <p>
-                Your payment is confirmed. Thanks for giving a camera a new
-                story.
+                Your payment is confirmed. Thanks for shopping with Measure Joy.
               </p>
               <div className="checkout-actions">
                 <Link className="commerce-button" href="/account/orders">

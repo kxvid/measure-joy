@@ -10,8 +10,8 @@ import { ArrowUpRight } from "lucide-react";
 const collections = [
   {
     id: "sony",
-    name: "Sony Cybershot",
-    description: "Iconic cameras with Carl Zeiss optics",
+    name: "Sony Cyber-shot",
+    description: "Slim T-series designs and classic compacts",
     query: "Sony",
     href: "/collections/sony-cyber-shot",
     image: "/sony-cybershot-dsc-p200-silver-digital-camera-y2k.jpg",
@@ -19,7 +19,7 @@ const collections = [
   {
     id: "canon",
     name: "Canon PowerShot",
-    description: "Reliable image quality with renowned color science",
+    description: "Digital ELPH and A-series compacts",
     query: "Canon",
     href: "/collections/canon-powershot",
     image: "/canon-powershot-a520-digital-camera-silver-compact.jpg",
@@ -27,7 +27,7 @@ const collections = [
   {
     id: "nikon",
     name: "Nikon Coolpix",
-    description: "Legendary optics in pocket-friendly form",
+    description: "Pocket-sized S-series designs",
     query: "Nikon",
     href: "/collections/nikon-coolpix",
     image: "/nikon-coolpix-s500-silver-digital-camera-sleek.jpg",
@@ -35,7 +35,7 @@ const collections = [
   {
     id: "fujifilm",
     name: "Fujifilm FinePix",
-    description: "Fashion-forward cameras with face detection",
+    description: "Colorful compacts and sliding lens covers",
     query: "Fujifilm",
     href: "/collections/fujifilm-finepix",
     image: "/fujifilm-finepix-z5fd-pink-digital-camera-cute-y2k.jpg",
@@ -43,7 +43,7 @@ const collections = [
   {
     id: "olympus",
     name: "Olympus",
-    description: "Compact and colorful with advanced stabilization",
+    description: "Metallic finishes and simple controls",
     query: "Olympus",
     href: "/collections/olympus-digicams",
     image: "/olympus-fe-280-digital-camera-blue-metallic-compac.jpg",
@@ -51,7 +51,7 @@ const collections = [
   {
     id: "panasonic",
     name: "Panasonic Lumix",
-    description: "Leica optics and wide-angle excellence",
+    description: "Explore the Lumix range",
     query: "Panasonic",
     // No dedicated landing page yet — falls back to the filtered shop view.
     href: undefined,
@@ -101,7 +101,7 @@ export default function CollectionsPage() {
       <EditorialHeading
         label="The camera families"
         title="Good company."
-        description="Different cameras. Different characters. Find your kind of point of view."
+        description="Browse by brand to compare camera styles, features and condition."
       />
       <section className="ed-section" aria-label="Camera collections">
         <div className="ed-section-top">
@@ -112,8 +112,7 @@ export default function CollectionsPage() {
         </div>
         {hasError && (
           <p className="ed-catalog-notice" role="status">
-            Camera counts are taking a moment. You can still explore each
-            collection below.
+            We couldn’t load the camera counts. You can still browse each collection.
           </p>
         )}
         <div className="ed-collection-grid">

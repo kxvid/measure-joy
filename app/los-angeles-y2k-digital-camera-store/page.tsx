@@ -19,12 +19,12 @@ import { MapPin, ShieldCheck, Camera, Wrench, Truck } from "lucide-react"
 export const metadata: Metadata = {
   title: "Y2K Digital Camera Store in Los Angeles & Covina, CA",
   description:
-    "Measure Joy is a Southern California Y2K digital camera store based in Covina, serving San Dimas, Glendora, West Covina and the greater Los Angeles area. Every camera is tested, cleaned, and backed by a 90-day warranty.",
+    "Measure Joy is a Southern California Y2K digital camera store based in Covina, serving San Dimas, Glendora, West Covina and the greater Los Angeles area. Browse camera photos and condition notes.",
   alternates: { canonical: "/los-angeles-y2k-digital-camera-store" },
   openGraph: {
     title: "Y2K Digital Camera Store in Los Angeles & Covina, CA | Measure Joy",
     description:
-      "Tested vintage digicams with a 90-day warranty, based in Covina and serving the greater Los Angeles area.",
+      "Vintage digicams with a 90-day warranty, based in Covina and serving the greater Los Angeles area.",
     images: [{ url: "/aesthetic-flat-lay-vintage-digital-cameras-y2k-nos.jpg" }],
   },
 }
@@ -32,23 +32,23 @@ export const metadata: Metadata = {
 const LOCAL_FAQS = [
   {
     q: "Where is Measure Joy located?",
-    a: "Measure Joy is based in Covina, California, in the San Gabriel Valley. We serve San Dimas, Glendora, West Covina, Pomona, Azusa, and the greater Los Angeles area, and we ship tested Y2K digital cameras across the US.",
+    a: "Measure Joy is based in Covina, California, in the San Gabriel Valley. We serve San Dimas, Glendora, West Covina, Pomona, Azusa, and the greater Los Angeles area, and we ship Y2K digital cameras across the US.",
   },
   {
     q: "Do you sell tested vintage digital cameras with a warranty?",
-    a: "Yes. Every camera passes a 15-point inspection covering lens clarity, LCD function, buttons, flash, and image quality, ships with a compatible battery, and is backed by a 90-day functionality warranty.",
+    a: "Yes. Look for the Tested label on individual listings. Our 90-day camera warranty covers defects in core functions. See Returns & Warranty for details.",
   },
   {
     q: "How fast is shipping to the Los Angeles area?",
-    a: "Orders ship from Covina, so Los Angeles–area deliveries typically arrive within 1–3 business days with standard shipping. Orders over $75 ship free within the continental US.",
+    a: "Orders ship from Covina. See Shipping Information for standard and express delivery estimates. Free standard shipping applies to orders over $75 within the continental US.",
   },
   {
     q: "Do you repair Y2K digital cameras?",
-    a: "We offer repair services for vintage digital cameras — common issues like lens errors, stuck shutters, and battery-door problems. See our repair page for details.",
+    a: "Ask our workshop about lens errors, stuck shutters or battery doors. Repair options depend on the model, the issue and available parts.",
   },
   {
     q: "What brands do you carry?",
-    a: "We carry tested Y2K-era digicams from Canon (PowerShot), Sony (Cyber-shot), Nikon (Coolpix), Fujifilm (FinePix), Olympus, Kodak, Casio, Panasonic, and more, plus memory cards, cases, straps, and batteries.",
+    a: "We carry Y2K-era digicams from Canon (PowerShot), Sony (Cyber-shot), Nikon (Coolpix), Fujifilm (FinePix), Olympus, Kodak, Casio, Panasonic, and more, plus memory cards, cases, straps, and batteries.",
   },
 ]
 
@@ -100,12 +100,12 @@ export default async function LocalStorePage() {
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
             Measure Joy is a Southern California Y2K digital-camera store based in Covina,
-            serving San Dimas, Glendora, West Covina and the greater Los Angeles area. Every
-            camera is tested, cleaned and backed by a 90-day warranty.
+            serving San Dimas, Glendora, West Covina and the greater Los Angeles area. Check each listing
+            for photos, condition and included accessories.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link href="/shop">Shop Current Inventory</Link>
+              <Link href="/shop">Shop cameras</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link href="/repair">Camera Repair</Link>
@@ -118,10 +118,10 @@ export default async function LocalStorePage() {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-[1400px] grid-cols-2 gap-6 px-5 py-8 md:grid-cols-4 lg:px-8">
           {[
-            { icon: Camera, title: "15-Point Inspection", text: "Lens, LCD, buttons, flash & image quality — every camera, every time." },
-            { icon: ShieldCheck, title: "90-Day Warranty", text: "If your camera develops a fault, we repair or replace it free." },
-            { icon: Truck, title: "Ships from Covina", text: "1–3 day delivery across the LA area. Free US shipping over $75." },
-            { icon: Wrench, title: "Repair Services", text: "Lens errors, shutters, battery doors — we fix Y2K digicams." },
+            { icon: Camera, title: "Camera condition", text: "Look for the Tested label and read the condition notes." },
+            { icon: ShieldCheck, title: "90-Day Warranty", text: "See Returns & Warranty for coverage and exclusions." },
+            { icon: Truck, title: "Ships from Covina", text: "See Shipping Information for delivery estimates and costs." },
+            { icon: Wrench, title: "Repair Services", text: "Ask about lens errors, stuck shutters or battery doors." },
           ].map((item) => (
             <div key={item.title}>
               <item.icon className="h-5 w-5" strokeWidth={1.5} />
@@ -142,16 +142,12 @@ export default async function LocalStorePage() {
               Serving the San Gabriel Valley &amp; Greater LA
             </h2>
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground lg:text-base">
-              Based in Covina, we&apos;re minutes from San Dimas via the 10 or 210 freeways and an
-              easy trip from anywhere in the San Gabriel Valley. Whether you&apos;re a student at Cal
-              Poly Pomona hunting your first digicam, a photographer in Glendora chasing the CCD
-              look, or anywhere in Los Angeles wanting a tested camera instead of an untested
-              gamble — we&apos;ve got you.
+              Whether you’re looking for your first digicam or a particular model from the 2000s,
+              start with the listing photos. Check how the camera looks from each angle.
             </p>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground lg:text-base">
-              Every camera we sell is a one-of-one: photographed, inspected and graded
-              individually, shipped with a compatible battery, and covered by our 90-day
-              functionality warranty. No junk-drawer mystery cameras.
+              Have a battery or memory card you’d like to reuse? Send the workshop the model
+              you’re considering and ask about compatibility before you order.
             </p>
             <div className="mt-6">
               <h3 className="font-display text-[12px] font-semibold uppercase tracking-[0.12em]">

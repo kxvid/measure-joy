@@ -32,7 +32,7 @@ export function CameraServices({ event, title, description, photo, alt, caption,
             <p>{description}</p>
             <div className={styles.actions}>
               <a className="button button-dark" href="#rates">
-                {event ? "See event rates" : "Price my rental"} <ArrowDown size={17} />
+                {event ? "See event rates" : "Calculate rental cost"} <ArrowDown size={17} />
               </a>
               {event ? <a className="text-link" href="/event"><Images size={17} /> Guest gallery</a>
                 : <Link href="/events#rates" className="text-link">Event packages <ArrowUpRight size={17} /></Link>}
@@ -62,7 +62,7 @@ export function CameraServices({ event, title, description, photo, alt, caption,
         <aside className={styles.other}>
           <div>
             <p>{event ? "Just need one camera?" : "Planning a party?"}</p>
-            {!event && <span>Five guest cameras, Christian on site and a next-day gallery from {dollars(eventRates.standard.price)}.</span>}
+            {!event && <span>Five guest cameras, on-site help from Christian and a next-day gallery from {dollars(eventRates.standard.price)}.</span>}
           </div>
           <Link href={event ? "/rentals" : "/events#rates"} className="text-link">
             {event ? "Explore individual rentals" : "Compare all four event packages"} <ArrowUpRight size={18} />

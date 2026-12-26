@@ -17,8 +17,8 @@ export async function POST(request: Request) {
         status,
         message:
           status === "activation_pending"
-            ? "Your request was received while contact setup is being completed. This is not a confirmed booking."
-            : "Your service inquiry was accepted for processing. This is not a confirmed booking.",
+            ? "Delivery to the workshop is unconfirmed. This is not a confirmed booking."
+            : "Your request was submitted. This is not a confirmed booking.",
       },
       status === "activation_pending" ? 202 : 200,
     );

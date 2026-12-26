@@ -18,8 +18,8 @@ export async function POST(request: Request) {
         status,
         message:
           status === "activation_pending"
-            ? "Your request was received while contact setup is being completed."
-            : "Your request was accepted for processing.",
+            ? "Delivery to the workshop is unconfirmed."
+            : "Your message was submitted.",
       },
       status === "activation_pending" ? 202 : 200,
     );

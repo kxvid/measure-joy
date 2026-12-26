@@ -41,7 +41,7 @@ export default async function RepairPage() {
             <p className="repair-hero-description">
               For the camera you can’t quite let go of.
               <br />
-              Tell us what it needs, and let’s explore what’s possible.
+              Tell us what you’d like to fix, clean or recover.
             </p>
             <div className="repair-hero-actions">
               <a className="repair-button repair-button-dark" href="#request">
@@ -88,12 +88,12 @@ export default async function RepairPage() {
           <div>
             <span>01</span>
             <h2>Tell us the story.</h2>
-            <p>Share the camera, the quirks, and what you have in mind.</p>
+            <p>Share the brand, model and what you’d like help with.</p>
           </div>
           <div>
             <span>02</span>
-            <h2>Straight to the workshop.</h2>
-            <p>Your details go directly to Christian by email.</p>
+            <h2>Choose how to hear back.</h2>
+            <p>Let Christian know if you prefer a call or an email.</p>
           </div>
           <div>
             <span>03</span>
@@ -113,8 +113,7 @@ export default async function RepairPage() {
               <em>New possibilities.</em>
             </h2>
             <p>
-              A sticky lens. A sleepy flash. Photos you want to find again.
-              Every camera has a story — start with yours.
+              Does the lens stick? Has the flash stopped firing? Tell us what you’ve noticed, even if you’re unsure what’s wrong.
             </p>
             <div className="repair-aside-note">
               <Wrench size={22} />
@@ -131,7 +130,7 @@ export default async function RepairPage() {
             <div className="repair-aside-contact">
               <p>Prefer to get in touch directly?</p>
               <a href="mailto:christianvelasquez363@gmail.com">
-                Open an email <ArrowUpRight size={15} />
+                Email Christian <ArrowUpRight size={15} />
               </a>
               <small>christianvelasquez363@gmail.com</small>
             </div>
@@ -141,15 +140,13 @@ export default async function RepairPage() {
         <section className="repair-faq">
           <p className="repair-kicker">A FEW THINGS TO KNOW</p>
           <h2>
-            A little <em>clarity.</em>
+            Repair <em>questions.</em>
           </h2>
           <div>
             <details>
               <summary>What happens after I send a request?</summary>
               <p>
-                Your camera details and contact information are emailed directly
-                to Christian. The workshop can then follow up using your
-                preferred contact method to discuss what is possible.
+                Christian can follow up by phone or email to discuss your options. Please wait for shipping instructions before sending your camera.
               </p>
             </details>
             <details>

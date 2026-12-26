@@ -55,7 +55,7 @@ function CheckoutContent() {
         const current = parseCatalog([await response.json()])[0];
         if (!current.inStock || current.stockCount === 0)
           throw new CheckoutPublicError(
-            "This find has already found a home. Explore the collection for something new.",
+            "This item is unavailable. Browse the collection for another find.",
           );
         if (current.stockCount !== undefined && quantity > current.stockCount)
           throw new CheckoutPublicError(
@@ -101,16 +101,16 @@ function CheckoutContent() {
           <div className="commerce-empty">
             <p className="eyebrow">A LITTLE PAUSE</p>
             <h1>
-              Let’s find
+              We couldn’t
               <br />
-              your <em>next step.</em>
+              <em>start checkout.</em>
             </h1>
             <p role="alert">{error}</p>
             <Link
               className="commerce-button"
               href={productId ? `/product/${productId}` : "/cart"}
             >
-              Review your find <ArrowUpRight size={18} />
+              {productId ? "View listing" : "Review your bag"} <ArrowUpRight size={18} />
             </Link>
             <Link className="commerce-button secondary" href="/shop">
               Explore the collection
@@ -154,7 +154,7 @@ function CheckoutContent() {
               />
               <aside className="order-summary">
                 <p className="eyebrow">YOUR GOOD FINDS</p>
-                <h2>Coming along for the ride.</h2>
+                <h2>Order summary</h2>
                 {summary.map((item) => {
                   const image = safeImageUrl(item.product.images[0]);
                   return (

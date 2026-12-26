@@ -138,9 +138,7 @@ export function RepairForm({ photosEnabled = false }: { photosEnabled?: boolean 
         </span>
         <p className="repair-kicker">A LITTLE CARE STARTS HERE</p>
         <h2>
-          Your request
-          <br />
-          is <em>{activationPending ? "queued." : "on its way."}</em>
+          {activationPending ? <>Delivery <em>unconfirmed.</em></> : <>Request <em>submitted.</em></>}
         </h2>
         <dl className="repair-receipt">
           {saved.brand && <div>
@@ -163,12 +161,11 @@ export function RepairForm({ photosEnabled = false }: { photosEnabled?: boolean 
         <div className="repair-next">
           <Mail size={20} />
           <div>
-            <h3>The next chapter starts with a conversation.</h3>
+            <h3>Before you send your camera</h3>
             <p>
               {activationPending ? (
                 <>
-                  Your request is queued while the workshop finishes email setup.
-                  For time-sensitive help, {" "}
+                  To reach the workshop, please{" "}
                   <a href="mailto:christianvelasquez363@gmail.com" className="underline">
                     email Christian directly
                   </a>
@@ -176,11 +173,10 @@ export function RepairForm({ photosEnabled = false }: { photosEnabled?: boolean 
                 </>
               ) : (
                 <>
-                  Your request has been submitted to the workshop for review.
-                  Christian will get in touch about your request. {" "}
+                  You’ve sent a request for review. This doesn’t book an appointment. {" "}
                 </>
               )}
-              Please wait for agreed instructions before shipping a camera.
+              Wait for shipping instructions from the workshop before sending your camera.
             </p>
           </div>
         </div>
@@ -450,8 +446,7 @@ export function RepairForm({ photosEnabled = false }: { photosEnabled?: boolean 
           )}
         </button>
         <p className="repair-form-note">
-          This sends your details directly to Christian. No payment is taken and
-          no appointment is reserved.
+          Sending a request won’t book an appointment or charge you.
         </p>
       </fieldset>
       <noscript>

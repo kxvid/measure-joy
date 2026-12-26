@@ -127,12 +127,12 @@ function ProductCard({
         <div className="product-status">
           {isAvailable(product) ? (
             product.stockCount === 1 ? (
-              <span className="tag tag-lime">One of a kind</span>
+              <span className="tag tag-lime">1 left</span>
             ) : (
-              <span className="tag">Ready for a new story</span>
+              <span className="tag">In stock</span>
             )
           ) : (
-            <span className="tag tag-muted">Found a home</span>
+            <span className="tag tag-muted">Unavailable</span>
           )}
         </div>
         <button
@@ -416,7 +416,7 @@ export default function Storefront({
     ) : error ? (
       <div className="catalog-message" role="alert">
         <Camera size={32} />
-        <h3>A little pause in the picture.</h3>
+        <h3>We couldn’t load the collection.</h3>
         <p>{error}</p>
         <button className="button button-dark" onClick={retryCatalog}>
           Try again <RefreshCw size={16} />
@@ -428,8 +428,8 @@ export default function Storefront({
     ) : activeProducts.length === 0 ? (
       <div className="catalog-message">
         <Camera size={32} />
-        <h3>No finds in this frame.</h3>
-        <p>Try another filter to find your next camera.</p>
+        <h3>No matches this time.</h3>
+        <p>Try a different search or clear your filters.</p>
         <button
           className="button button-dark"
           onClick={() =>
@@ -501,7 +501,7 @@ export default function Storefront({
                   </span>
                 </Link>
                 <div className="hero-small">
-                  <Check size={14} aria-hidden="true" /> Tested cameras
+                  <Check size={14} aria-hidden="true" /> Look for the Tested label
                   <span aria-hidden="true">·</span>
                   <Link prefetch={false} href="/returns">
                     90-day warranty
@@ -626,50 +626,47 @@ export default function Storefront({
                 <div>
                   <span>01</span>
                   <Camera strokeWidth={1.3} />
-                  <h3>Character included.</h3>
+                  <h3>Look a little closer.</h3>
                   <p>
-                    Real photos of the actual find. Explore its condition,
-                    features, and details before you make it yours.
+                    Look at the photos of the actual item, from its finish to the wear around the edges.
                   </p>
                 </div>
                 <div>
                   <span>02</span>
                   <ShieldCheck strokeWidth={1.3} />
-                  <h3>Old soul. New chapter.</h3>
+                  <h3>What’s included?</h3>
                   <p>
-                    Cameras with a past, ready for what comes next. See every
-                    listing for its condition and included kit.
+                    Check the condition notes and see which accessories come with the camera.
                   </p>
                 </div>
                 <div>
                   <span>03</span>
                   <Package strokeWidth={1.3} />
-                  <h3>A little help, always.</h3>
+                  <h3>Torn between two?</h3>
                   <p>
-                    From choosing a camera to getting started, good advice is
-                    just a conversation away.
+                    Tell us what you like to shoot and which cameras caught your eye.
                   </p>
                   <Link prefetch={false} href="/contact">
-                    Say hello <ArrowUpRight size={14} />
+                    Ask the workshop <ArrowUpRight size={14} />
                   </Link>
                 </div>
               </div>
             </section>
             <section className="brand-teaser">
               <div>
-                <p className="eyebrow">A NEW LOOK FOR THE SAME GOOD FEELING</p>
+                <p className="eyebrow">BEHIND THE VIEWFINDER</p>
                 <h2>
                   Joy, by <em>design.</em>
                 </h2>
                 <p>
-                  A whole world of color, character, and a little camera magic.
+                  See the colors, lettering and viewfinder mark behind Measure Joy.
                 </p>
                 <Link
                   prefetch={false}
                   className="button button-dark"
                   href="/brand"
                 >
-                  Meet the brand system <ArrowUpRight size={18} />
+                  Explore the brand guide <ArrowUpRight size={18} />
                 </Link>
               </div>
               <div className="brand-teaser-art">
@@ -702,7 +699,7 @@ export default function Storefront({
                 Find your <em>camera.</em>
                 <Spark />
               </h1>
-              <p>Vintage digital, film favorites, and the little extras.</p>
+              <p>Shop vintage digital cameras, film cameras and accessories.</p>
             </div>
             <div className="shop-tools">
               <div className="collection-tabs">
@@ -721,7 +718,7 @@ export default function Storefront({
                 <Search size={18} />
                 <input
                   aria-label="Search the collection"
-                  placeholder="Find a camera, brand, or feeling…"
+                  placeholder="Search by brand, model or accessory…"
                   value={query}
                   onChange={(e) => updateFilters({ query: e.target.value })}
                 />
@@ -762,7 +759,7 @@ export default function Storefront({
                   </button>
                 )}
                 {loading
-                  ? "Loading your next favorite…"
+                  ? "Loading the collection…"
                   : error
                     ? "Collection unavailable"
                     : `${filtered.length} ${filtered.length === 1 ? "find" : "finds"}`}
@@ -813,13 +810,13 @@ export default function Storefront({
         {mode === "product" && (
           <section className="product-page section-shell">
             <Link prefetch={false} href="/shop" className="back-link">
-              <ArrowLeft size={16} /> Back to the good stuff
+              <ArrowLeft size={16} /> Back to the shop
             </Link>
             {loading && !selected ? (
               <div className="product-loading">Finding your camera…</div>
             ) : error && !selected ? (
               <div className="catalog-message" role="alert">
-                <h1>The picture is taking a moment.</h1>
+                <h1>We couldn’t load this listing.</h1>
                 <p>{error}</p>
                 <button className="button button-dark" onClick={retryCatalog}>
                   Try again
@@ -827,9 +824,9 @@ export default function Storefront({
               </div>
             ) : !selected ? (
               <div className="catalog-message">
-                <h1>This find may have found a home.</h1>
+                <h1>We couldn’t find this listing.</h1>
                 <p>
-                  Explore the current collection, or check the original listing.
+                  Browse the collection or ask the workshop about the item you had in mind.
                 </p>
                 <Link
                   prefetch={false}
@@ -850,8 +847,8 @@ export default function Storefront({
                       <ProductImage product={selected} index={galleryIndex} />
                       <span className="tag tag-lime">
                         {isAvailable(selected)
-                          ? "Your next chapter starts here"
-                          : "This one found a home"}
+                          ? "Available"
+                          : "Currently unavailable"}
                       </span>
                     </div>
                     {selected.images.length > 1 && (
@@ -881,14 +878,14 @@ export default function Storefront({
                       <span>
                         {isAvailable(selected)
                           ? selected.stockCount === 1
-                            ? "Only one like this."
-                            : "Ready for a new story."
+                            ? "1 left"
+                            : "In stock"
                           : "Currently unavailable"}
                       </span>
                     </div>
                     <p className="detail-description">
                       {selected.description ||
-                        "A new chapter for a classic find. Ask the workshop for more details about this camera."}
+                        "Questions about this item? Ask the workshop before you order."}
                     </p>
                     {selected.longDescription &&
                       selected.longDescription !== selected.description && (
@@ -956,7 +953,7 @@ export default function Storefront({
                         </button>
                       ) : (
                         <button className="button button-dark" disabled>
-                          Found a home <Check size={18} />
+                          Unavailable
                         </button>
                       )}
                       <button
@@ -979,8 +976,8 @@ export default function Storefront({
                     </div>
                     <p className="checkout-note">
                       {isAvailable(selected)
-                        ? "Your next memory starts here. Current price and availability are confirmed at secure checkout."
-                        : "Every good camera deserves another adventure. Explore our other finds."}
+                        ? "Check the price and availability at checkout before you pay."
+                        : "Browse the collection for similar finds."}
                     </p>
                     {isAvailable(selected) && (
                       <a
@@ -1089,7 +1086,7 @@ export default function Storefront({
                 </button>
               </Form>
               <p className="search-hint">
-                A brand. A color. A camera you’ve been dreaming of.
+                Search by brand, model or accessory.
               </p>
             </>
           )}
@@ -1116,8 +1113,7 @@ export default function Storefront({
                 </div>
               ) : !savedFinds.ready ? (
                 <p className="saved-subtitle" role="status">
-                  Waiting for your account connection. If this takes a moment,
-                  try reloading the page.
+                  Opening your saved finds… If they don’t appear, reload the page.
                 </p>
               ) : loading ? (
                 <p className="saved-subtitle" role="status">
@@ -1126,8 +1122,7 @@ export default function Storefront({
               ) : error ? (
                 <div className="saved-empty">
                   <p>
-                    Your favorites are saved. The collection is taking a moment
-                    to load.
+                    We couldn’t load the details for your saved finds.
                   </p>
                   <button className="button button-dark" onClick={retryCatalog}>
                     Try again <RefreshCw size={16} />
@@ -1136,7 +1131,7 @@ export default function Storefront({
               ) : saved.length === 0 ? (
                 <div className="saved-empty">
                   <Heart size={36} strokeWidth={1} />
-                  <p>A good find is worth keeping close.</p>
+                  <p>Tap the heart on a find to save it here.</p>
                   <Link
                     className="button button-dark"
                     href="/shop"

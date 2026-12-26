@@ -147,10 +147,9 @@ export default async function CollectionPage({
           </div>
         ) : (
           <div className="ed-empty">
-            <h3>A little space for the next find.</h3>
+            <h3>No matching cameras.</h3>
             <p>
-              There are no {collection.name} cameras in the collection right
-              now. Explore the other cameras while you’re here.
+              Browse the shop for other models and accessories.
             </p>
             <Link className="ed-button" href="/shop">
               Browse all products <ArrowUpRight size={17} />
@@ -161,8 +160,7 @@ export default async function CollectionPage({
 
       <section className="ed-brand-story">
         <h2>
-          A little background.
-          <br />A lot of character.
+          Choosing your camera
         </h2>
         <div>
           {collection.intro.map((paragraph, i) => (
@@ -173,7 +171,7 @@ export default async function CollectionPage({
 
       <section className="ed-section">
         <div className="ed-section-top">
-          <h2>A different point of view.</h2>
+          <h2>Explore other collections.</h2>
           <p>More camera families to meet</p>
         </div>
         <div className="ed-more-collections">

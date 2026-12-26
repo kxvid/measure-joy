@@ -24,11 +24,11 @@ const faqs = [
       ],
       [
         "Are the photos of the actual item?",
-        "Product galleries show the photographs attached to each individual listing. Our editorial campaign images are separate from these item photos.",
+        "Yes. See the photos on each listing for the item itself. Our campaign photos are separate.",
       ],
       [
         "What comes with my camera?",
-        "Check the individual listing for included batteries, chargers, memory cards, and accessories. Compatibility varies by model. If you are unsure, ask the workshop before ordering.",
+        "Check the listing to see whether a battery, charger or memory card is included. If you’re unsure what fits, ask us about your model before ordering.",
       ],
       [
         "Can I find film cameras here too?",
@@ -40,16 +40,16 @@ const faqs = [
     group: "Orders & payment",
     items: [
       [
-        "How do I purchase a camera?",
-        "Choose a camera and add it to your bag, or select Buy this find now. Secure checkout confirms current pricing and availability before payment.",
+        "How do I buy a camera?",
+        "Add the camera to your bag or choose “Buy this find now” on the listing. Check the price and availability at checkout before you pay.",
       ],
       [
         "Why did a camera become unavailable?",
-        "Many finds have limited stock. Saving a camera does not reserve it. Checkout confirms the latest availability before a purchase is completed.",
+        "Saving a camera doesn’t reserve it. Someone else can buy it while it’s in your saved finds. Check availability at checkout.",
       ],
       [
-        "Where can I see an existing order?",
-        "Use the confirmation email from your purchase for your order details. If you need help, open Contact us and choose “Help with an order”; include your order reference in your message.",
+        "Where can I find my order details?",
+        "Check your confirmation email. If you need a hand, choose “Help with an order” on our contact form and include your order reference.",
       ],
       [
         "Where do I find shipping and return details?",
@@ -61,20 +61,20 @@ const faqs = [
     group: "Repairs & care",
     items: [
       [
-        "Can you help with my existing camera?",
-        "Send a repair request with the camera brand, model, and a description of the issue. Your details are emailed directly to Christian so the workshop can discuss what is possible.",
+        "Can I ask about a camera I already own?",
+        "Yes. Send Christian a repair request with the brand, model and a description of what’s going wrong.",
       ],
       [
         "Does a request commit me to a repair?",
-        "No. A request starts a conversation about an assessment or quote. Do not send your camera until instructions have been agreed.",
+        "No. You can ask for an assessment or quote first. Wait for shipping instructions from the workshop before sending your camera.",
       ],
       [
         "What happens after I send a request?",
-        "The workshop receives your details by email and can follow up using your preferred contact method. To add information, email Christian with your name and camera model.",
+        "Christian can follow up by phone or email, depending on your preference. To add details, email him with your name and camera model.",
       ],
       [
-        "Can every model and fault be repaired?",
-        "Repairability depends on the camera, fault, and availability of replacement parts. Describe the issue as clearly as possible so the workshop can advise.",
+        "Can you fix every camera?",
+        "It depends on the model, what’s wrong and whether parts are available. Tell us what happens when you try to use the camera.",
       ],
     ],
   },
@@ -114,7 +114,7 @@ export function AboutPage() {
             <p>{copy.about_paragraph1}</p>
             <p>{copy.about_paragraph2}</p>
             <a className="text-link" href="/shop">
-              Find your point of view <ArrowUpRight size={18} />
+              Shop vintage cameras <ArrowUpRight size={18} />
             </a>
           </div>
         </section>
@@ -131,8 +131,7 @@ export function AboutPage() {
             <Heart />
             <h3>Follow the feeling.</h3>
             <p>
-              More being there. Less looking at a feed. Make photographs for the
-              joy of it.
+              Pass the camera around the table. You might love the photos you didn’t take.
             </p>
           </div>
           <div>
@@ -184,7 +183,7 @@ export function FAQPage() {
             <br />
             <em>Clear answers.</em>
           </h1>
-          <p>From first frames to next steps, here’s a little help.</p>
+          <p>Find answers about choosing a camera, placing an order or asking for a repair.</p>
           <input
             className="faq-search"
             aria-label="Search frequently asked questions"
@@ -254,9 +253,7 @@ export function ShippingPage() {
               <em>on its way.</em>
             </h2>
             <p>
-              Your available delivery options, destination eligibility, and
-              shipping amount are confirmed in the existing Measure Joy
-              checkout.
+              Check delivery options and shipping costs for your address at checkout.
             </p>
             <p>
               For the current delivery estimates and full shipping terms, use
@@ -354,7 +351,7 @@ export function ContactPage() {
       if (!response.ok || body.success !== true)
         throw new Error(
           body.error ||
-            "We couldn’t confirm your submission. Your message is still here; please retry.",
+            "We couldn’t confirm your submission. Your message is still here. Please try again.",
         );
       setActivationPending(body.status === "activation_pending");
       setSent(true);
@@ -362,7 +359,7 @@ export function ContactPage() {
       setError(
         problem instanceof Error && problem.name !== "AbortError"
           ? problem.message
-          : "The connection took too long. Your message is still here; please retry or email Christian directly.",
+          : "The connection took too long. Your message is still here. Please try again or email Christian directly.",
       );
     } finally {
       clearTimeout(timeout);
@@ -382,9 +379,9 @@ export function ContactPage() {
             <em>A friendly hello.</em>
           </h1>
           <p>
-            Not sure which camera is for you? Need a hand with a find?
+            Choosing a camera or checking on an order?
             <br />
-            The workshop is a message away.
+            Send Christian a note.
           </p>
         </section>
         <section className="contact-layout">
@@ -431,15 +428,12 @@ export function ContactPage() {
               <Check size={34} />
               <p className="eyebrow">THANKS FOR REACHING OUT</p>
               <h2>
-                Your note
-                <br />
-                is <em>{activationPending ? "queued." : "on its way."}</em>
+                {activationPending ? <>Delivery <em>unconfirmed.</em></> : <>Note <em>submitted.</em></>}
               </h2>
               <p>
                 {activationPending ? (
                   <>
-                    Your note is queued while the workshop finishes email setup.
-                    For time-sensitive help, {" "}
+                    To reach the workshop, please{" "}
                     <a href={`mailto:${email}`} className="underline">
                       email Christian directly
                     </a>
@@ -447,8 +441,7 @@ export function ContactPage() {
                   </>
                 ) : (
                   <>
-                    Your note has been submitted to the workshop. Keep an eye on
-                    the email address you shared for a reply.
+                    Thanks for writing to Christian. Check the email address you shared for a reply.
                   </>
                 )}
               </p>
@@ -532,8 +525,7 @@ export function ContactPage() {
                   <ArrowUpRight size={18} />
                 </button>
                 <p className="contact-form-note">
-                  Your message goes directly to Christian. For order help,
-                  include your order reference.{" "}
+                  For help with an order, include your order reference.{" "}
                   <a href="/privacy">Privacy policy</a>
                 </p>
               </fieldset>

@@ -71,7 +71,7 @@ export function SiteHeader({
         Skip to content
       </a>
       <div className="announcement" aria-label="Shopping benefits">
-        <Link prefetch={false} href="/shipping">Free shipping over $75</Link>
+        <Link prefetch={false} href="/shipping">Free standard shipping over $75 in the continental US</Link>
         <span aria-hidden="true">·</span>
         <Link prefetch={false} href="/returns">90-day camera warranty</Link>
       </div>
@@ -240,7 +240,7 @@ export function SiteHeader({
               Our story <ArrowUpRight size={18} />
             </Link>
             <Link prefetch={false} href="/faq" onNavigate={close}>
-              A little help <ArrowUpRight size={18} />
+              FAQs <ArrowUpRight size={18} />
             </Link>
             <Link prefetch={false} href="/brand" onNavigate={close}>
               Brand studio <ArrowUpRight size={18} />
@@ -286,8 +286,9 @@ export function SiteFooter() {
             <a href="/contact">Contact us</a>
             <a href="/repair">Camera repair</a>
             <Link href="/account/orders">Your orders</Link>
-            <Link prefetch={false} href="/faq">Frequently asked</Link>
-            <Link prefetch={false} href="/shipping">Shipping & returns</Link>
+            <Link prefetch={false} href="/faq">FAQs</Link>
+            <Link prefetch={false} href="/shipping">Shipping</Link>
+            <Link prefetch={false} href="/returns">Returns &amp; warranty</Link>
           </div>
           <div>
             <p>FOLLOW ALONG</p>
