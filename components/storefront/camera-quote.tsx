@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Mail, Minus, Plus } from "lucide-react";
 import {
   bookingEmail, bookingLink, cameraRates, depositHold, dollars,
-  eventEstimate, eventRates, extraHour, printFee, rentalPrice,
+  eventEstimate, eventRates, extraHour, extraCamera, damageWaiverFee, eventCameraHold, printFee, rentalPrice,
   type CameraRate, type EventRate,
 } from "@/lib/camera-rates";
 import styles from "./camera-services.module.css";
@@ -41,7 +41,7 @@ function QuoteTotal({ label, total, note, link, payment }: {
         {payment && (
           <dl className={styles.split}>
             <div><dt>50% deposit</dt><dd>{dollars(payment.deposit)}</dd></div>
-            <div><dt>Due on event day</dt><dd>{dollars(payment.balance)}</dd></div>
+            <div><dt>Due 14 days before event</dt><dd>{dollars(payment.balance)}</dd></div>
           </dl>
         )}
         <p>{note}</p>
@@ -58,8 +58,10 @@ export function EventQuote() {
   const [rate, setRate] = useState<EventRate>("standard");
   const [extra, setExtra] = useState(0);
   const [prints, setPrints] = useState(false);
+  const [cameras, setCameras] = useState(0);
+  const [waiver, setWaiver] = useState(false);
   const plan = eventRates[rate];
-  const quote = eventEstimate(rate, extra, prints);
+  const quote = eventEstimate(rate, extra, prints, cameras, waiver);
   return (
     <div className={styles.quote}>
       <div>
@@ -76,6 +78,7 @@ export function EventQuote() {
                 <small>
                   {eventRates[key].printStation ? "Full day coverage, up to " : "Up to "}
                   {eventRates[key].hours} hours
+                  {key === "standard" && " · Corporate, baby showers, engagement parties, birthdays and graduations"}
                   {key === "wedding" && <mark className={styles.popular}>Most booked</mark>}
                   {key === "signature" && " · Print station, 20-photo teaser that night and a printed photo book"}
                   {key === "nationwide" && " · Second host on site all day, flight and lodging, print station, teaser that night, printed photo book and recap reel"}
@@ -89,6 +92,15 @@ export function EventQuote() {
           <span>Extra hours<small>{dollars(extraHour)} per extra hour after {plan.hours} hours</small></span>
           <Counter value={extra} minimum={0} noun="extra hour" onChange={setExtra} />
         </div>
+        <div className={styles.quantity}>
+          <span>Extra cameras<small>{dollars(extraCamera)} each past the five included</small></span>
+          <Counter value={cameras} minimum={0} noun="extra camera" onChange={setCameras} />
+        </div>
+        <label>
+          <input type="checkbox" checked={waiver} onChange={(e) => setWaiver(e.target.checked)} />
+          <span>Damage waiver<small>Accidental damage to any camera; not cameras that are not returned.</small></span>
+          <strong>+{dollars(damageWaiverFee)}</strong>
+        </label>
         {!plan.printStation && (
           <label>
             <input type="checkbox" checked={prints} onChange={(e) => setPrints(e.target.checked)} />
@@ -98,7 +110,7 @@ export function EventQuote() {
         )}
       </div>
       <QuoteTotal label={`${quote.duration} · Estimated event fee`} total={quote.total}
-        payment={quote} note={quote.travel} link={quote.link} />
+        payment={quote} note={quote.travel + ` Separate ${dollars(eventCameraHold)} refundable camera hold the day before. Confirm payment details for short-notice bookings.`} link={quote.link} />
     </div>
   );
 }

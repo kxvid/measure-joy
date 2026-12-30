@@ -26,3 +26,7 @@ execFileSync(psql, args, {
 execFileSync(psql, [...args, '-f', resolve(__dirname, '../../supabase/migrations/20261024053622_durable_commerce_inventory.sql')], {
   stdio: 'inherit',
 })
+
+for (const migration of ['20261220011947_private_event_galleries.sql', '20261230233000_sample_gallery_retention.sql']) {
+  execFileSync(psql, [...args, '-f', resolve(__dirname, '../../supabase/migrations', migration)], { stdio: 'inherit' })
+}

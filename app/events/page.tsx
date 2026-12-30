@@ -19,7 +19,7 @@ export default function EventsPage() {
       description="Pass five digital cameras around the party. Christian brings a backup, stays on site to help, and sends you a gallery of everyone’s photos the next day."
       photo={image} alt="Two friends laughing with a silver digital camera at an outdoor party."
       caption="Pass it around."
-      rateSummary="50% deposit books and holds your date. The rest is due on the day of the event."
+      rateSummary="50% deposit books and holds your date. The balance is due 14 days before the event."
       afterRates={<EventTerms />}>
       <EventQuote />
     </CameraServices>

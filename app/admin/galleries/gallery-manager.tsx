@@ -21,6 +21,7 @@ type Gallery = {
   id: string;
   title: string;
   expiresAt: string;
+  sample: boolean;
   published: boolean;
   featured: boolean;
   photos: string[];
@@ -184,7 +185,7 @@ export function GalleryManager() {
     setError("");
   }
 
-  async function change(action: "create" | "reset" | "publish" | "clear" | "remove", photoId?: string) {
+  async function change(action: "create" | "reset" | "publish" | "clear" | "remove" | "keepSample" | "endSample", photoId?: string) {
     if (busy || !loaded) return;
     if (action !== "create" && (!album || expired)) return;
     if (action === "reset" && !window.confirm("Replace the password? Guests will need the new one."))
@@ -213,6 +214,10 @@ export function GalleryManager() {
     )
       return;
 
+    if (action === "keepSample" && !window.confirm("I confirm every photo is cleared for ongoing sample sharing, including with venue partners. Keep the existing guest link and password for 180 more days?"))
+      return;
+    if (action === "endSample" && !window.confirm("End access now and schedule all hosted sample photos for permanent deletion? This cannot be undone."))
+      return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -235,6 +240,15 @@ export function GalleryManager() {
         const result = await request<{ password: string }>("", { action, id: selected });
         setSecret({ id: selected, value: result.password });
         setMessage("The password has changed. Share the new one with guests.");
+      } else if (action === "keepSample" || action === "endSample") {
+        await request("", { action, id: selected, consentConfirmed: action === "keepSample" });
+        const list = await request<{ galleries: Gallery[] }>("");
+        setGalleries(list.galleries);
+        if (action === "endSample") {
+          setSelected("");
+          setSecret(undefined);
+        }
+        setMessage(action === "keepSample" ? "Sample retained with the same link and password. Check its updated expiry." : "Sample access ended.");
       } else {
         await request("", { action, id: selected, photoId });
         setGalleries((list) =>
@@ -262,7 +276,7 @@ export function GalleryManager() {
   }
 
   async function upload(files: File[], remainingFailures: Failure[] = []) {
-    if (!album || !files.length || busy || expired) return;
+    if (!album || album.sample || !files.length || busy || expired) return;
     const remaining = maxPhotos - album.photos.length;
     if (files.length > remaining) {
       setError(`Select up to ${remaining} more photos. Each gallery holds up to ${maxPhotos}.`);
@@ -429,8 +443,8 @@ export function GalleryManager() {
               </time>
             </p>
             <p>
-              Photos are scheduled for deletion 30 days from draft creation. Updates don’t restart the
-              clock.
+              {album.sample ? "Consent-cleared sample · renew before expiry to retain the same link and password. New uploads are disabled." :
+                "Photos are scheduled for deletion 30 days from draft creation. Updates don’t restart the clock."}
             </p>
           </div>
           {!expired && (
@@ -469,6 +483,14 @@ export function GalleryManager() {
                   Reset password
                 </button>
               </div>
+              {album.published && album.photos.length > 0 && (
+                <div className={styles.actions}>
+                  <button disabled={busy} onClick={() => change("keepSample")}>
+                    {album.sample ? "Renew sample for 180 days" : "Keep as long-term sample"}
+                  </button>
+                  {album.sample && <button disabled={busy} onClick={() => change("endSample")}>End sample access</button>}
+                </div>
+              )}
               {message && <p role="status">{message}</p>}
               <div className={styles.photos}>
                 <h3>
@@ -494,7 +516,7 @@ export function GalleryManager() {
                 />
                 <button
                   className={styles.primary}
-                  disabled={busy || album.photos.length >= maxPhotos || !!failures.length}
+                  disabled={busy || album.sample || album.photos.length >= maxPhotos || !!failures.length}
                   onClick={() => input.current?.click()}
                 >
                   <Upload size={18} /> Add photos

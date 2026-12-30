@@ -61,7 +61,7 @@ export default function PrivacyPage() {
           <p className="text-muted-foreground mt-2">
             Anyone with an event’s gallery link and password can view and save its photos.
             We use a cookie for up to 12 hours to remember access on that device.
-            Access ends 30 days after the gallery is created. We schedule deletion
+            Ordinary event gallery access ends 30 days after creation. A consent-cleared sample may be explicitly retained by the administrator for up to 180 days at a time, with an option to end access earlier. We schedule deletion
             of the hosted photos and thumbnails hourly after expiry. Copies already
             saved by guests or the photographer remain on their devices.
           </p>

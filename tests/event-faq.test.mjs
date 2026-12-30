@@ -16,7 +16,7 @@ test("event FAQs render the eight approved questions with their answers", () => 
     ["How many cameras do we get?", "Five guest cameras, plus a backup. Your guests pass them around all night."],
     ["How long do you stay?", "Up to 4 hours. An extra hour is $125."],
     ["When do we get our photos?", "The full gallery is ready the next day."],
-    ["How do we book?", "A 50% deposit holds your date. The rest is due the day of the event."],
+    ["How do we book?", "A 50% deposit holds your date. The balance is due 14 days before the event."],
     ["What if a camera breaks or gets lost?", "Normal wear and small drops are covered. A lost camera is $250."],
     ["Can we get prints?", "Yes. $150 for up to 100 prints."],
     ["Do you travel?", "Yes. Travel past 30 miles is quoted per event."],
