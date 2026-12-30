@@ -53,6 +53,7 @@ end $$;
 create function public.bind_event_booking_session(p_id uuid,p_session text)
 returns boolean language plpgsql security invoker set search_path='' as $$
 begin
+  if p_session is null or p_session not like 'cs_test_%' then return false; end if;
   update public.event_booking_quotes set stripe_session_id=p_session
     where id=p_id and state='signed' and expires_at>clock_timestamp()
       and (stripe_session_id is null or stripe_session_id=p_session);
@@ -67,7 +68,7 @@ returns boolean language plpgsql security invoker set search_path='' as $$
 declare r public.event_booking_quotes%rowtype;
 begin
   select * into r from public.event_booking_quotes where id=p_id for update;
-  if not found or r.stripe_session_id is distinct from p_session or r.deposit_cents<>p_amount then return false; end if;
+  if not found or r.stripe_session_id is distinct from p_session or r.deposit_cents is distinct from p_amount then return false; end if;
   if r.state='paid' then return true; end if;
   if r.state<>'signed' then return false; end if;
   update public.event_booking_quotes set state='paid',paid_at=clock_timestamp() where id=p_id;
