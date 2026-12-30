@@ -20,9 +20,12 @@ test("immutable agreement, unique event day, idempotent paid deposit/outbox", {s
   assert.equal(await sql(`select public.sign_event_booking('${hash}','{"printedName":"Synthetic","acceptedAt":"one"}')`),id);
   assert.equal(await sql(`select public.sign_event_booking('${hash}','{"printedName":"Synthetic","acceptedAt":"two"}')`),id);
   assert.equal(await sql(`select public.sign_event_booking('${hash}','{"printedName":"Altered"}')`),"");
+  assert.equal(await sql(`select public.bind_event_booking_session('${id}','cs_live_one')`),"f");
+  assert.equal(await sql(`select public.bind_event_booking_session('${id}',null)`),"f");
   assert.equal(await sql(`select public.bind_event_booking_session('${id}','cs_test_one')`),"t");
   assert.equal(await sql(`select public.bind_event_booking_session('${id}','cs_test_other')`),"f");
   assert.equal(await sql(`select public.record_event_deposit('${id}','cs_test_one',1)`),"f");
+  assert.equal(await sql(`select public.record_event_deposit('${id}','cs_test_one',null)`),"f");
   const payments=await Promise.all(Array.from({length:4},()=>sql(`select public.record_event_deposit('${id}','cs_test_one',24750)`)));
   assert.deepEqual(payments,["t","t","t","t"]);
   assert.equal(await sql(`select signed_agreement->>'acceptedAt' from public.event_booking_quotes where id='${id}'`),"one");
