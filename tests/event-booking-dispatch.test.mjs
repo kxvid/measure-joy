@@ -47,3 +47,25 @@ test("decline, mismatched or expired hold, and indeterminate outcome require man
   assert.equal(await dispatchOnce(intent,f.ledger,f.adapters),"already_claimed");
   assert.equal(f.calls.length,1);
 });
+import makeLoader from "./helpers/load-typescript.cjs";
+test("test notice adapter never accepts customer recipients; explicit key and mode required",async()=>{
+  const calls=[];
+  class Resend {
+    constructor(key){assert.equal(key,"dedicated-test-key");this.emails={send:async(data,opts)=>{calls.push([data,opts]);return {data:{id:"test-message"}};}};}
+  }
+  const overrides={resend:{Resend}};
+  const intent=dueIntents(booking,"2027-01-16").find(i=>i.purpose==="balance_reminder");
+  const key=dispatchKey(intent);
+  const simulated=makeLoader(overrides,{})("lib/event-booking-test-email.ts");
+  assert.match((await simulated.sendBookingTestEmail(intent,key,"Synthetic balance notice")).providerId,/^simulated:/);
+  assert.equal(calls.length,0);
+  const env={EVENT_BOOKING_SANDBOX:"true",EVENT_BOOKING_TEST_DISPATCH:"true",EVENT_BOOKING_TEST_EMAIL_TRANSPORT:"resend",EVENT_BOOKING_TEST_RESEND_KEY:"dedicated-test-key"};
+  const adapter=makeLoader(overrides,env)("lib/event-booking-test-email.ts");
+  assert.equal((await adapter.sendBookingTestEmail(intent,key,"Synthetic balance notice")).providerId,"resend-test:test-message");
+  assert.equal(calls[0][0].to,"delivered@resend.dev");
+  assert.equal(calls[0][1].idempotencyKey,key);
+  for(const other of [{...env,VERCEL_ENV:"production"},{...env,RESEND_API_KEY:env.EVENT_BOOKING_TEST_RESEND_KEY}]){
+    await assert.rejects(makeLoader(overrides,other)("lib/event-booking-test-email.ts").sendBookingTestEmail(intent,key,"Synthetic balance notice"));
+  }
+  assert.equal(calls.length,1);
+});

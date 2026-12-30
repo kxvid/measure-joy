@@ -25,7 +25,7 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
   Only authenticated, matching test deposit payments record a paid booking. The
   product webhook excludes event deposits. The database stores the paid state,
   one confirmation intent (including the exact agreement) and one D-17 balance
-  reminder intent, except if the reminder date already passed. No mail is sent, even in this sandbox. Rendered notification content is checked; the worker records explicitly simulated notice receipts only.
+  reminder intent, except if the reminder date already passed. No customer mail is sent. By default the worker records explicitly simulated notice receipts. Optionally set EVENT_BOOKING_TEST_EMAIL_TRANSPORT=resend with a separate EVENT_BOOKING_TEST_RESEND_KEY to use Resend’s documented test receiver delivered@resend.dev only (https://resend.com/docs/dashboard/emails/send-test-emails). The provider test copy uses synthetic signed names; no actual client signature or address is transmitted. These sends count against the test account quota; not run here.
 - The owner can call POST /api/admin/event-booking-test/dispatch with
   {"bookingId":"<test quote UUID>","execute":false} for a dry-run of due intents.
   Explicit sandbox flag EVENT_BOOKING_TEST_DISPATCH=true and execute:true allow
@@ -34,7 +34,7 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
   PaymentIntent for the exact due balance, or a manual-capture test authorization
   for the refundable hold. It uses stable per-booking/purpose idempotency keys,
   checks authorization amount, status and capture_before, and records a hold
-  notice only after verified authorization. No capture, release or real email.
+  notice only after verified authorization. No capture, release or client email.
   Dates are exact LA calendar dates; canceled/rescheduled or short-notice cases
   require manual review, no late automatic charges. Reminder/balance claims are
   prerequisites for later operations. In-flight claims, provider declines and
@@ -65,7 +65,7 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
    No hold notice until verified authorized. Release unused hold promptly after
    camera count and before expiry; card issuer controls release visibility. No
    automatic capture/fallback charge or multi-camera deduction; review separately.
-5. Replace the sandbox simulated notice adapter with durable provider delivery and retry/reconciliation against a test inbox.
+5. Exercise the test receiver adapter, then add separately approved production-recipient delivery and retry/reconciliation against a dedicated test inbox.
    Send confirmation copy only after paid deposit and include signed agreement;
    schedule D-17 reminder with amount/date, and hold notice after authorization.
    Use synthetic inbox only until explicit production approval. Prove duplicate

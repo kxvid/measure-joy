@@ -4,6 +4,7 @@ import { eventSandboxEnabled,eventSandbox } from "@/lib/event-booking-sandbox";
 import { requireAdminRequest,readAdminJson,adminErrorResponse,AdminRequestError } from "@/lib/admin-auth";
 import { dueIntents,dispatchOnce,type BookingSchedule,type SandboxAdapters,type DispatchLedger,type Intent } from "@/lib/event-booking-dispatch";
 import { localDate,confirmationCopy,bookingNotice } from "@/lib/event-booking";
+import { sendBookingTestEmail } from "@/lib/event-booking-test-email";
 
 const inputSchema=z.object({bookingId:z.uuid(),execute:z.boolean().default(false)}).strict();
 export async function POST(request:Request){
@@ -32,13 +33,15 @@ export async function POST(request:Request){
     };
     const adapters:SandboxAdapters={
       async sendTestNotice(intent,key){
-        // NO live messaging. Render/validate actual copy, simulate acceptance in
-        // the isolated sandbox only, and make the simulated receipt explicit.
-        if(intent.purpose==="confirmation")confirmationCopy(row.quote,row.signed_agreement);
-        else if(intent.purpose==="balance_reminder")bookingNotice("balance_reminder",row.quote,false);
-        else if(intent.purpose==="hold_placed")bookingNotice("hold_placed",row.quote,true);
+        // Never transmit a supplied signature or client identity to the test
+        // receiver. Archive stays private; provider simulation uses a synthetic copy.
+        let text:string;
+        if(intent.purpose==="confirmation")text=confirmationCopy(row.quote,{...row.signed_agreement,
+          printedName:"Synthetic Test Customer",signature:"Synthetic Test Signature"});
+        else if(intent.purpose==="balance_reminder")text=bookingNotice("balance_reminder",row.quote,false);
+        else if(intent.purpose==="hold_placed")text=bookingNotice("hold_placed",row.quote,true);
         else throw Error("Unknown notice.");
-        return {accepted:true,providerId:"simulated:"+key,test:true};
+        return sendBookingTestEmail(intent,key,text);
       },
       async testPayment(intent:Intent,key){
         // A test-only Stripe client is required. No fallback to live credentials.
@@ -78,6 +81,6 @@ export async function POST(request:Request){
     const holdNotice=dueIntents(schedule,today,true).find(i=>i.purpose==="hold_placed");
     // Database claim independently requires confirmed authorization/outbox row.
     if(holdNotice)outcomes.push({purpose:holdNotice.purpose,outcome:await dispatchOnce(holdNotice,ledger,adapters)});
-    return Response.json({testOnly:true,notices:"simulated; no email sent",outcomes},{headers:{"Cache-Control":"no-store"}});
+    return Response.json({testOnly:true,notices:process.env.EVENT_BOOKING_TEST_EMAIL_TRANSPORT==="resend"?"Resend test receiver only":"simulated; no email sent",outcomes},{headers:{"Cache-Control":"no-store"}});
   }catch(e){return adminErrorResponse(e);}
 }
