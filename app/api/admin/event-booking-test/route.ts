@@ -18,10 +18,10 @@ export async function POST(request: Request) {
     const {db}=eventSandbox();
     const token = randomBytes(32).toString("hex");
     const expiry = new Date(Date.now()+2*3600000).toISOString();
-    const {error}=await db.from("event_booking_quotes").insert({ token_hash:tokenDigest(token),event_date:quote.eventDate,
-      quote:{...quote,...price},deposit_cents:price.depositCents,balance_cents:price.balanceCents,expires_at:expiry });
-    if(error) throw new AdminRequestError(409,"Date unavailable or quote could not be saved.");
+    const {data,error}=await db.from("event_booking_quotes").insert({ token_hash:tokenDigest(token),event_date:quote.eventDate,
+      quote:{...quote,...price},deposit_cents:price.depositCents,balance_cents:price.balanceCents,expires_at:expiry }).select("id").single();
+    if(error||!data) throw new AdminRequestError(409,"Date unavailable or quote could not be saved.");
     // Keep the token out of URLs, logs and analytics.
-    return Response.json({ path:"/events/booking-test",token,expiresAt:expiry },{headers:{"Cache-Control":"no-store"}});
+    return Response.json({ path:"/events/booking-test",token,bookingId:data.id,expiresAt:expiry },{headers:{"Cache-Control":"no-store"}});
   } catch(error) { return adminErrorResponse(error); }
 }

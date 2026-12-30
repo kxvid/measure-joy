@@ -8,7 +8,7 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
 ## Test path
 
 - Use a separate disposable Supabase project (not the storefront project), apply
-  `20261230234000_event_booking_foundation.sql` there, and set the
+  `20261230234000_event_booking_foundation.sql` and `20261230234500_event_booking_dispatch.sql` there, and set the
   EVENT_BOOKING_TEST_* variables in .env.example. Never use live Stripe credentials.
   Explicitly set EVENT_BOOKING_SANDBOX=true in local/preview only. Production
   refuses the route even if the flag is true.
@@ -25,9 +25,22 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
   Only authenticated, matching test deposit payments record a paid booking. The
   product webhook excludes event deposits. The database stores the paid state,
   one confirmation intent (including the exact agreement) and one D-17 balance
-  reminder intent, except if the reminder date already passed. No mail is sent,
-  even in this sandbox. The copy renderer is tested; the actual email provider
-  and durable delivery worker are pending.
+  reminder intent, except if the reminder date already passed. No mail is sent, even in this sandbox. Rendered notification content is checked; the worker records explicitly simulated notice receipts only.
+- The owner can call POST /api/admin/event-booking-test/dispatch with
+  {"bookingId":"<test quote UUID>","execute":false} for a dry-run of due intents.
+  Explicit sandbox flag EVENT_BOOKING_TEST_DISPATCH=true and execute:true allow
+  a manual test-only dispatcher invocation (never schedule it). It verifies the
+  original test deposit/customer/payment method, generates a separate test
+  PaymentIntent for the exact due balance, or a manual-capture test authorization
+  for the refundable hold. It uses stable per-booking/purpose idempotency keys,
+  checks authorization amount, status and capture_before, and records a hold
+  notice only after verified authorization. No capture, release or real email.
+  Dates are exact LA calendar dates; canceled/rescheduled or short-notice cases
+  require manual review, no late automatic charges. Reminder/balance claims are
+  prerequisites for later operations. In-flight claims, provider declines and
+  indeterminate outcomes are intentionally never retried automatically. Inspect
+  exact test provider records before any recovery. Test payment adapters have
+  not been used against real test keys; mocked adapters and database tests only.
 - A successful browser redirect is not payment proof. Check the webhook state.
   Expired/signed quotes require manual reconciliation. Never reuse an ambiguous
   checkout, and no unverified automatic retries.
@@ -45,15 +58,14 @@ a quote, rather than taking a deposit for an unverified event or travel fee.
    inspect customer/PaymentMethod and original signed copy; prove payment and
    outbox retries and expiration/release paths. This branch uses mocks plus an
    isolated PostgreSQL for automated tests, not actual Stripe sandbox credentials.
-3. Balance: create a distinct off-session test PaymentIntent with an idempotency
-   key and durable booking/purpose identity; check actual payment intent status.
+3. Balance: exercise the distinct off-session test PaymentIntent and durable booking/purpose identity with real test credentials; check actual payment intent status.
    SCA or failure requires explicit client recovery, not blind retries.
 4. Hold: separate manual-capture PaymentIntent, $250, check actual authorization
    expiry/capture_before (network limits can be shorter than business-day terms).
    No hold notice until verified authorized. Release unused hold promptly after
    camera count and before expiry; card issuer controls release visibility. No
    automatic capture/fallback charge or multi-camera deduction; review separately.
-5. Durable, unique notice/outbox delivery and retry/reconciliation with test inbox.
+5. Replace the sandbox simulated notice adapter with durable provider delivery and retry/reconciliation against a test inbox.
    Send confirmation copy only after paid deposit and include signed agreement;
    schedule D-17 reminder with amount/date, and hold notice after authorization.
    Use synthetic inbox only until explicit production approval. Prove duplicate

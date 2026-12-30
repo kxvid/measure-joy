@@ -33,7 +33,7 @@ import makeLoader from "./helpers/load-typescript.cjs";
 test("sandbox endpoints are disabled by default, including in production", async () => {
   for(const env of [{},{EVENT_BOOKING_SANDBOX:"true",VERCEL_ENV:"production",EVENT_BOOKING_TEST_STRIPE_KEY:"sk_test_x",EVENT_BOOKING_TEST_SUPABASE_URL:"https://fake.test",EVENT_BOOKING_TEST_SUPABASE_SERVICE_ROLE_KEY:"test"}]){
     const load=makeLoader({},env);
-    for(const file of ["app/api/admin/event-booking-test/route.ts","app/api/event-booking-test/route.ts","app/api/event-booking-test/webhook/route.ts"]){
+    for(const file of ["app/api/admin/event-booking-test/route.ts","app/api/event-booking-test/route.ts","app/api/event-booking-test/webhook/route.ts","app/api/admin/event-booking-test/dispatch/route.ts"]){
       const result=await load(file).POST(new Request("https://example.test",{method:"POST"}));
       assert.equal(result.status,404);
     }
@@ -48,7 +48,7 @@ test("sandbox customer entry validates agreement, creates stable test checkout a
   let event;
   const db={
     from(){
-      const query={insert:async (data)=>{row={id:"book-1",state:"approved",stripe_session_id:null,...data};return{};},select:()=>query,eq:()=>query,in:()=>query,gt:()=>query,maybeSingle:async()=>({data:row})};
+      const query={insert:(data)=>{row={id:"book-1",state:"approved",stripe_session_id:null,...data};return query;},single:async()=>({data:row}),select:()=>query,eq:()=>query,in:()=>query,gt:()=>query,maybeSingle:async()=>({data:row})};
       return query;
     },
     async rpc(name,args){

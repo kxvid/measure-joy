@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import { eventRates, dollars } from "@/lib/camera-rates";
 export function BookingAdminTest(){
-  const [result,setResult]=useState<{path:string;token:string;expiresAt:string}>();
+  const [result,setResult]=useState<{path:string;token:string;bookingId:string;expiresAt:string}>();
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   async function create(e:FormEvent<HTMLFormElement>){
@@ -34,7 +34,7 @@ export function BookingAdminTest(){
       <button className="button button-dark" disabled={busy}>Approve and create test quote</button>
     </form>
     {result&&<section className="border p-3 rounded space-y-3"><h2>Test quote created</h2>
-      <p>Expires {result.expiresAt}. Paste this token in the test booking page. Keep it private.</p>
+      <p>Booking ID: {result.bookingId}. Expires {result.expiresAt}. Paste this token in the test booking page. Keep it private.</p>
       <input aria-label="Test quote token" value={result.token} readOnly className="w-full border p-3 rounded"/>
       <a className="underline" href={result.path}>Open test booking</a></section>}
   </div>;
