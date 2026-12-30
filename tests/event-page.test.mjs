@@ -29,7 +29,7 @@ test("published gallery links stay on this host and external links cannot be sub
   assert.equal(renderEventPage(standalone, ""), renderEventPage(html, ""));
 });
 
-test("the four public packages show the right coverage, deposit and day-of balance", () => {
+test("the four public packages show the right coverage, deposit and pre-event balance", () => {
   assert.deepEqual(Object.keys(eventRates), ["standard", "wedding", "signature", "nationwide"]);
   for (const [rate, hours, price, half] of [
     ["standard", 4, 495, "$247.50"],
@@ -108,3 +108,14 @@ test("only the two marketing routes are eligible for storefront measurement", ()
   assert.equal(publicAnalyticsPath("/event"), false);
   assert.equal(publicAnalyticsPath("/events/private"), false);
 });
+
+ test("event add-ons include extra cameras and waiver, not hold in price", () => {
+ const quote = eventEstimate("standard", 1, true, 2, true);
+ assert.equal(quote.total, 945);
+ assert.equal(quote.deposit, 472.5);
+ const body = new URL(quote.link).searchParams.get("body");
+ assert.match(body, /Extra cameras: 2 at \$75 each/);
+ assert.match(body, /Damage waiver: \$25/);
+ assert.match(body, /Balance due 14 days before/);
+ assert.match(body, /Separate refundable camera hold: \$250/);
+ });

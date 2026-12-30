@@ -1,6 +1,6 @@
 export const eventRates = {
-  standard: { label: "Event night", price: 495, hours: 4, printStation: false },
-  wedding: { label: "Weddings and corporate", price: 695, hours: 4, printStation: false },
+  standard: { label: "Budgeted events", price: 495, hours: 4, printStation: false },
+  wedding: { label: "Weddings and quinceañeras", price: 695, hours: 4, printStation: false },
   signature: { label: "Signature", price: 1995, hours: 8, printStation: true },
   nationwide: { label: "Nationwide", price: 10000, hours: 10, printStation: true },
 } as const;
@@ -10,15 +10,18 @@ export const cameraRates = {
 } as const;
 export const extraHour = 125;
 export const printFee = 150;
+export const extraCamera = 75;
+export const damageWaiverFee = 25;
+export const eventCameraHold = 250;
 export const depositHold = 200;
 export const bookingEmail = "christian@measurejoy.org";
 export type EventRate = keyof typeof eventRates;
 export type CameraRate = keyof typeof cameraRates;
 
-export function eventEstimate(rate: EventRate, extraHours: number, addPrints = false) {
+export function eventEstimate(rate: EventRate, extraHours: number, addPrints = false, extraCameras = 0, damageWaiver = false) {
   const plan = eventRates[rate];
   const prints = addPrints && !plan.printStation;
-  const total = plan.price + extraHour * extraHours + (prints ? printFee : 0);
+  const total = plan.price + extraHour * extraHours + (prints ? printFee : 0) + extraCamera * extraCameras + (damageWaiver ? damageWaiverFee : 0);
   const deposit = total / 2;
   const duration = `Up to ${plan.hours + extraHours} hours`;
   const travel = rate === "nationwide"
@@ -30,8 +33,12 @@ export function eventEstimate(rate: EventRate, extraHours: number, addPrints = f
     `Coverage: ${duration}`,
     ...(extraHours ? [`Extra hours: ${extraHours} at ${dollars(extraHour)} each`] : []),
     ...(prints ? [`On site prints: ${dollars(printFee)} for up to 100 prints`] : []),
+    ...(extraCameras ? [`Extra cameras: ${extraCameras} at ${dollars(extraCamera)} each`] : []),
+    ...(damageWaiver ? [`Damage waiver: ${dollars(damageWaiverFee)} (accidental damage only; not missing cameras)`] : []),
     `Estimated event fee: ${dollars(total)}`,
-    `50% deposit: ${dollars(deposit)}. Due on the day of the event: ${dollars(total - deposit)}.`,
+    `50% deposit: ${dollars(deposit)}. Balance due 14 days before the event: ${dollars(total - deposit)}.`,
+    "Bookings less than 14 days out are paid in full at booking.",
+    `Separate refundable camera hold: ${dollars(eventCameraHold)} the day before the event.`,
     travel,
     "", "Event date and start time: ", "Venue and city: ", "Event type and guest count: ",
     "Other requests: ",

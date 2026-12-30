@@ -1,10 +1,20 @@
 import { ChevronDown } from "lucide-react";
-import { dollars, eventRates, extraHour, printFee } from "@/lib/camera-rates";
+import { dollars, eventRates, extraHour, extraCamera, damageWaiverFee, printFee } from "@/lib/camera-rates";
 import { EventQuestion } from "./event-question";
 import styles from "./event-terms.module.css";
 
 export function EventTerms() {
   return (
+    <>
+    <section className={styles.terms} aria-labelledby="booking-terms-title">
+      <div><h2 id="booking-terms-title">Booking terms</h2><p>Before booking, confirm availability and agree to the rental agreement.</p></div>
+      <div>
+        <p><strong>Payment:</strong> A 50% deposit books the date. The balance is due 14 days before your event; bookings less than 14 days out are paid in full at booking.</p>
+        <p><strong>Camera hold:</strong> A refundable $250 hold is placed the day before the event and released within 3 business days after cameras are counted back. An unreturned camera costs $250. Damage beyond normal wear is $250 or the repair cost if lower. Normal wear and small drops are covered. The optional $25 damage waiver covers accidental damage, not missing cameras.</p>
+        <p><strong>Cancellation:</strong> Full refund 30 or more days out; half the deposit refunded 14–29 days out; deposit kept under 14 days. Other payments are refunded. One free date move at least 14 days out. If Measure Joy cancels, everything is refunded.</p>
+        <p><strong>Gallery:</strong> Delivered the next day; $50 back for each late day, up to the deposit.</p>
+      </div>
+    </section>
     <section className={styles.terms} id="faq" aria-labelledby="terms-title">
       <div>
         <h2 id="terms-title">Event FAQs</h2>
@@ -35,27 +45,28 @@ export function EventTerms() {
       <div>
         <EventQuestion id="cameras" initiallyOpen>
           <p>Five guest cameras, plus a backup. Your guests pass them around all night.</p>
+          <p>Extra cameras past the five are {dollars(extraCamera)} each.</p>
           <p>We need one small table or a small tent space for camera pickup and return.</p>
         </EventQuestion>
         <EventQuestion id="hours">
           <p>Up to {eventRates.standard.hours} hours. An extra hour is {dollars(extraHour)}.</p>
-          <p>That’s for event nights, weddings and corporate events. Signature includes up to {eventRates.signature.hours} hours and Nationwide up to {eventRates.nationwide.hours} hours.</p>
+          <p>That’s for budgeted events, weddings and quinceañeras. Signature includes up to {eventRates.signature.hours} hours and Nationwide up to {eventRates.nationwide.hours} hours.</p>
         </EventQuestion>
         <EventQuestion id="photos">
           <p>The full gallery is ready the next day.</p>
           <p>Guests can use the gallery link to view and download their photos.</p>
         </EventQuestion>
         <EventQuestion id="booking">
-          <p>A 50% deposit holds your date. The rest is due the day of the event.</p>
-          <p>We send a short contract before you book. Pay by Stripe, Zelle, Venmo, PayPal, or card.</p>
+          <p>A 50% deposit holds your date. The balance is due 14 days before the event.</p>
+          <p>Contact Christian to confirm availability and agree to the rental agreement before payment.</p>
         </EventQuestion>
         <EventQuestion id="damage">
           <p>Normal wear and small drops are covered. A lost camera is $250.</p>
-          <p>The fee in your contract is per lost camera. Insurance and coverage details on request.</p>
+          <p>Damage beyond normal wear is $250 or the repair cost if lower. The optional {dollars(damageWaiverFee)} damage waiver covers accidental damage to any camera, not missing cameras.</p>
         </EventQuestion>
         <EventQuestion id="prints">
           <p>Yes. {dollars(printFee)} for up to 100 prints.</p>
-          <p>That’s the add-on price for event nights, weddings and corporate events. Signature and Nationwide include an on-site print station.</p>
+          <p>That’s the add-on price for budgeted events, weddings and quinceañeras. Signature and Nationwide include an on-site print station.</p>
           <p>Ask Christian about adding a photo book or a teaser gallery to an event night, wedding or corporate event.</p>
         </EventQuestion>
         <EventQuestion id="travel">
@@ -67,5 +78,6 @@ export function EventTerms() {
         </EventQuestion>
       </div>
     </section>
+    </>
   );
 }
