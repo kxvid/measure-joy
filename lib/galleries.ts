@@ -18,11 +18,12 @@ type RecordRow = {
   id: string;
   title: string;
   expires_at: string;
+  sample_confirmed_at: string | null;
   published: boolean;
   featured: boolean;
   event_photos: { id: string; created_at: string }[];
 };
-const columns = "id,title,expires_at,published,featured,event_photos(id,created_at)";
+const columns = "id,title,expires_at,sample_confirmed_at,published,featured,event_photos(id,created_at)";
 const bucket = "event-photos";
 export const validId = (value: unknown): value is string =>
   typeof value === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value);
@@ -32,6 +33,7 @@ function summary(row: RecordRow) {
     id: row.id,
     title: row.title,
     expiresAt: row.expires_at,
+    sample: !!row.sample_confirmed_at,
     published: row.published,
     featured: row.featured,
     photos: row.event_photos.sort((a, b) => a.created_at.localeCompare(b.created_at)).map((p) => p.id),
@@ -103,7 +105,13 @@ export async function changeGallery(body: Record<string, unknown>) {
     return { id: data.id, password };
   }
   if (!validId(id)) throw missing();
-  if (action === "publish") {
+  if (action === "keepSample" || action === "endSample") {
+    if (action === "keepSample" && body.consentConfirmed !== true)
+      throw new AdminRequestError(400, "Confirm permission for every photo in the sample.");
+    const { data, error } = await db.rpc("change_sample_gallery", { p_id: id, p_keep: action === "keepSample" });
+    if (error) throw error;
+    if (!data) throw new AdminRequestError(409, "This sample cannot be changed. Refresh, check expiry and finish any uploads.");
+  } else if (action === "publish") {
     const { data, error } = await db.rpc("feature_event_gallery", { p_id: id });
     if (error) throw error;
     if (!data) throw new AdminRequestError(409, "Add photos to an unexpired gallery before publishing.");
@@ -149,7 +157,7 @@ export async function saveGalleryPhoto(id: string, full: Buffer, thumb: Buffer) 
   const { data: photoId, error } = await db.rpc("reserve_event_photo", { p_id: id });
   if (error) throw error;
   if (!validId(photoId))
-    throw new AdminRequestError(409, "This gallery is full, expired or about to expire.");
+    throw new AdminRequestError(409, "This gallery is a retained sample, full, expired or about to expire.");
   // Write sequentially. No background writes may outlive a failed operation.
   for (const small of [false, true]) {
     const { error } = await db.storage
