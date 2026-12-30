@@ -8,10 +8,10 @@ export function EventTerms() {
     <>
     <section className={styles.terms} aria-labelledby="booking-terms-title">
       <div><h2 id="booking-terms-title">Booking terms</h2><p>Before booking, confirm availability and agree to the rental agreement.</p></div>
-      <div>
-        <p><strong>Payment:</strong> A 50% deposit books the date. The balance is due 14 days before your event; bookings less than 14 days out are paid in full at booking.</p>
+      <div className={styles.bookingTerms}>
+        <p><strong>Payment:</strong> A 50% deposit books the date. The balance is due 14 days before your event. Confirm payment details for short-notice bookings.</p>
         <p><strong>Camera hold:</strong> A refundable $250 hold is placed the day before the event and released within 3 business days after cameras are counted back. An unreturned camera costs $250. Damage beyond normal wear is $250 or the repair cost if lower. Normal wear and small drops are covered. The optional $25 damage waiver covers accidental damage, not missing cameras.</p>
-        <p><strong>Cancellation:</strong> Full refund 30 or more days out; half the deposit refunded 14–29 days out; deposit kept under 14 days. Other payments are refunded. One free date move at least 14 days out. If Measure Joy cancels, everything is refunded.</p>
+        <p><strong>Cancellation:</strong> Full refund 30 or more days out; half the deposit refunded 14–29 days out; deposit kept under 14 days. One free date move at least 14 days out. If Measure Joy cancels, everything is refunded.</p>
         <p><strong>Gallery:</strong> Delivered the next day; $50 back for each late day, up to the deposit.</p>
       </div>
     </section>

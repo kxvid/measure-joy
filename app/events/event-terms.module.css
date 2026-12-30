@@ -47,3 +47,5 @@
   .terms { grid-template-columns: 2fr 3fr; gap: 8%; }
   .terms > div:first-child > p { font-size: 1.125rem; }
 }
+
+.bookingTerms { display: grid; gap: 1rem; align-content: start; max-width: 60ch; text-wrap: pretty; }
