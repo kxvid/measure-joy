@@ -36,7 +36,7 @@ export async function POST(request:Request){
         // Never transmit a supplied signature or client identity to the test
         // receiver. Archive stays private; provider simulation uses a synthetic copy.
         let text:string;
-        if(intent.purpose==="confirmation")text=confirmationCopy(row.quote,{...row.signed_agreement,
+        if(intent.purpose==="confirmation")text=confirmationCopy({...row.quote,clientLabel:"Synthetic Test Customer",phone:"555-0100",venue:"Synthetic Test Venue",countContact:"Synthetic Test Contact"},{...row.signed_agreement,
           printedName:"Synthetic Test Customer",signature:"Synthetic Test Signature"});
         else if(intent.purpose==="balance_reminder")text=bookingNotice("balance_reminder",row.quote,false);
         else if(intent.purpose==="hold_placed")text=bookingNotice("hold_placed",row.quote,true);

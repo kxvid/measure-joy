@@ -10,7 +10,7 @@ export function BookingAdminTest(){
     const form=new FormData(e.currentTarget);
     try{
       const resp=await fetch("/api/admin/event-booking-test",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-        eventDate:form.get("event"),package:form.get("package"),extraHours:Number(form.get("hours")),extraCameras:Number(form.get("cameras")),
+        eventDate:form.get("event"),clientLabel:form.get("clientLabel"),phone:form.get("phone"),venue:form.get("venue"),startTime:form.get("startTime"),countContact:form.get("countContact"),package:form.get("package"),extraHours:Number(form.get("hours")),extraCameras:Number(form.get("cameras")),
         prints:form.get("prints")==="on",waiver:form.get("waiver")==="on",approvedTravelCents:Number(form.get("travel"))
       })});
       const data=await resp.json().catch(()=>null);
@@ -25,6 +25,11 @@ export function BookingAdminTest(){
     {error&&<p role="alert">{error}</p>}
     <form onSubmit={create} className="grid gap-4">
       <label className="grid gap-1">Future event date<input name="event" required type="date" className="border p-3 rounded"/></label>
+      <label className="grid gap-1">Synthetic client name<input name="clientLabel" required defaultValue="Example Client" className="border p-3 rounded"/></label>
+      <label className="grid gap-1">Synthetic phone<input name="phone" required defaultValue="555-0100" className="border p-3 rounded"/></label>
+      <label className="grid gap-1">Venue and address (fictional)<input name="venue" required defaultValue="Example Event Hall, Test City" className="border p-3 rounded"/></label>
+      <label className="grid gap-1">Event start time (Pacific)<input name="startTime" type="time" required defaultValue="17:00" className="border p-3 rounded"/></label>
+      <label className="grid gap-1">Camera count contact<input name="countContact" required defaultValue="Example Host" className="border p-3 rounded"/></label>
       <label className="grid gap-1">Package<select name="package" className="border p-3 rounded">{Object.entries(eventRates).map(([key,rate])=><option key={key} value={key}>{rate.label} · {dollars(rate.price)}</option>)}</select></label>
       <label className="grid gap-1">Extra hours<input name="hours" type="number" min={0} max={24} defaultValue={0} required className="border p-3 rounded"/></label>
       <label className="grid gap-1">Extra cameras<input name="cameras" type="number" min={0} max={100} defaultValue={0} required className="border p-3 rounded"/></label>

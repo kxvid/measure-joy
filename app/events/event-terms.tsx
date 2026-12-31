@@ -9,10 +9,10 @@ export function EventTerms() {
     <section className={styles.terms} aria-labelledby="booking-terms-title">
       <div><h2 id="booking-terms-title">Booking terms</h2><p>Before booking, confirm availability and agree to the rental agreement.</p></div>
       <div className={styles.bookingTerms}>
-        <p><strong>Payment:</strong> A 50% deposit books the date. The balance is due 14 days before your event. Confirm payment details for short-notice bookings.</p>
-        <p><strong>Camera hold:</strong> A refundable $250 hold is placed the day before the event and released within 3 business days after cameras are counted back. An unreturned camera costs $250. Damage beyond normal wear is $250 or the repair cost if lower. Normal wear and small drops are covered. The optional $25 damage waiver covers accidental damage, not missing cameras.</p>
+        <p><strong>Payment:</strong> A 50% deposit books the date. The balance is due 14 days before your event. Bookings less than 14 days out are paid in full. For bookings 14–16 days out, the balance reminder is sent at booking.</p>
+        <p><strong>Camera hold:</strong> A refundable $250 hold is placed the day before the event and released within 3 business days after cameras are counted back, or earlier if the authorization expires. Each unreturned camera costs $250; amounts beyond the hold may be charged to the card on file. If the card cannot accept a hold, a refundable $250 payment is collected instead. Damage beyond normal wear is $250 or the repair cost if lower. Normal wear and small drops are covered. The optional $25 damage waiver covers accidental damage, not missing cameras.</p>
         <p><strong>Cancellation:</strong> Full refund 30 or more days out; half the deposit refunded 14–29 days out; deposit kept under 14 days. One free date move at least 14 days out. If Measure Joy cancels, everything is refunded.</p>
-        <p><strong>Gallery:</strong> Delivered the next day; $50 back for each late day, up to the deposit.</p>
+        <p><strong>Gallery:</strong> Delivered the next day; $50 refunded to the original payment method for each late day, up to the deposit. Refunds are initiated within seven business days.</p>
       </div>
     </section>
     <section className={styles.terms} id="faq" aria-labelledby="terms-title">
@@ -61,7 +61,7 @@ export function EventTerms() {
           <p>Contact Christian to confirm availability and agree to the rental agreement before payment.</p>
         </EventQuestion>
         <EventQuestion id="damage">
-          <p>Normal wear and small drops are covered. A lost camera is $250.</p>
+          <p>Normal wear and small drops are covered. Each lost camera is $250.</p>
           <p>Damage beyond normal wear is $250 or the repair cost if lower. The optional {dollars(damageWaiverFee)} damage waiver covers accidental damage to any camera, not missing cameras.</p>
         </EventQuestion>
         <EventQuestion id="prints">
@@ -74,7 +74,7 @@ export function EventTerms() {
           <p>Travel within 30 miles of Covina is included. We quote longer trips before you book. Nationwide includes flight and lodging.</p>
         </EventQuestion>
         <EventQuestion id="late">
-          <p>You get $50 back for each day late, up to the deposit.</p>
+          <p>You get $50 refunded to your original payment method for each day late, up to the deposit.</p>
         </EventQuestion>
       </div>
     </section>

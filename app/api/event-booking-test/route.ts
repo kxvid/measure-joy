@@ -1,12 +1,12 @@
 import { z } from "zod";
 import { readAdminJson, adminErrorResponse, AdminRequestError } from "@/lib/admin-auth";
 import { eventSandboxEnabled, eventSandbox, tokenDigest } from "@/lib/event-booking-sandbox";
-import { agreementText, agreementVersion, validateAgreement } from "@/lib/event-booking";
+import { agreementText, agreementVersion, validateAgreement, priceBooking } from "@/lib/event-booking";
 
 const payload=z.discriminatedUnion("action",[
   z.object({action:z.literal("view"),token:z.string()}).strict(),
   z.object({action:z.literal("sign"),token:z.string(),printedName:z.string(),signature:z.string(),signedDate:z.string(),
-    agreed:z.boolean(),cardConsent:z.boolean(),version:z.string()}).strict(),
+    agreed:z.boolean(),cardConsent:z.boolean(),version:z.string(),photoOptOut:z.boolean().default(false)}).strict(),
 ]);
 const noStore={"Cache-Control":"private, no-store","Referrer-Policy":"no-referrer"};
 export async function POST(request:Request){
@@ -22,6 +22,10 @@ export async function POST(request:Request){
     const {data:row,error}=await db.from("event_booking_quotes").select("id,quote,deposit_cents,expires_at,stripe_session_id,state")
       .eq("token_hash",hashed).in("state",["approved","signed"]).gt("expires_at",new Date().toISOString()).maybeSingle();
     if(error||!row) throw new AdminRequestError(404,"Quote unavailable.");
+    if(row.state==="approved"){
+      let current;try{current=priceBooking(row.quote);}catch{throw new AdminRequestError(409,"Quote needs renewal.");}
+      if(current.depositCents!==row.deposit_cents||current.balanceReminderDate!==row.quote.balanceReminderDate)throw new AdminRequestError(409,"Quote payment schedule changed; request an updated quote.");
+    }
     if(input.action==="view") return Response.json({quote:row.quote,version:agreementVersion,terms:agreementText},{headers:noStore});
     let signed:ReturnType<typeof validateAgreement>;
     try{signed=validateAgreement(input);}catch{throw new AdminRequestError(400,"Name, signature, date and both permissions are required.");}
@@ -36,7 +40,7 @@ export async function POST(request:Request){
         customer_email:"event-booking-sandbox@example.com",
         payment_intent_data:{setup_future_usage:"off_session",metadata:{booking_purpose:"event_deposit",booking_id:row.id}},
         metadata:{booking_purpose:"event_deposit",booking_id:row.id},
-        line_items:[{quantity:1,price_data:{currency:"usd",product_data:{name:"Measure Joy event deposit (TEST ONLY)"},unit_amount:row.deposit_cents}}],
+        line_items:[{quantity:1,price_data:{currency:"usd",product_data:{name:row.quote.balanceCents?"Measure Joy event deposit (TEST ONLY)":"Measure Joy event payment in full (TEST ONLY)"},unit_amount:row.deposit_cents}}],
         expires_at:Math.floor(Date.parse(row.expires_at)/1000),
         success_url:origin+"/events/booking-test?result=test-paid",
         cancel_url:origin+"/events/booking-test",

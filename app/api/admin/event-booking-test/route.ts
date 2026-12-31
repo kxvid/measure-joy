@@ -2,17 +2,19 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { requireAdminRequest, readAdminJson, adminErrorResponse, AdminRequestError } from "@/lib/admin-auth";
 import { eventSandboxEnabled, eventSandbox, tokenDigest } from "@/lib/event-booking-sandbox";
-import { priceBooking, type BookingQuote } from "@/lib/event-booking";
+import { priceBooking, type BookingQuote, type BookingDetails } from "@/lib/event-booking";
 
 const quoteInput = z.object({ eventDate:z.string(),package:z.enum(["standard","wedding","signature","nationwide"]),
-  extraHours:z.number(),extraCameras:z.number(),prints:z.boolean(),waiver:z.boolean(),approvedTravelCents:z.number() }).strict();
+  extraHours:z.number(),extraCameras:z.number(),prints:z.boolean(),waiver:z.boolean(),approvedTravelCents:z.number(),
+  clientLabel:z.string().trim().min(2).max(120),phone:z.string().trim().min(5).max(40),venue:z.string().trim().min(3).max(240),
+  startTime:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),countContact:z.string().trim().min(2).max(120) }).strict();
 export async function POST(request: Request) {
   if (!eventSandboxEnabled()) return new Response(null,{status:404});
   try {
     await requireAdminRequest(request);
     const p = quoteInput.safeParse(await readAdminJson(request));
     if (!p.success) throw new AdminRequestError(400,"Valid approved quote required.");
-    const quote:BookingQuote = p.data;
+    const quote:BookingQuote & BookingDetails = p.data;
     let price: ReturnType<typeof priceBooking>;
     try { price=priceBooking(quote); } catch { throw new AdminRequestError(400,"Quote needs manual review."); }
     const {db}=eventSandbox();

@@ -110,7 +110,7 @@ export function EventQuote() {
         )}
       </div>
       <QuoteTotal label={`${quote.duration} · Estimated event fee`} total={quote.total}
-        payment={quote} note={quote.travel + ` Separate ${dollars(eventCameraHold)} refundable camera hold the day before. Confirm payment details for short-notice bookings.`} link={quote.link} />
+        payment={quote} note={quote.travel + ` Separate ${dollars(eventCameraHold)} refundable camera hold the day before. Bookings less than 14 days out are paid in full.`} link={quote.link} />
     </div>
   );
 }

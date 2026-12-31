@@ -1,76 +1,31 @@
-# Event rental booking, phase 2 (sandbox, not in force)
+# Event booking phase two — preview/testing only
 
-The /events calculator and availability email continue to work. There was no
-existing event date availability or payment flow. This branch adds an opt-in
-synthetic booking pathway, not a production activation. The owner must approve
-a quote, rather than taking a deposit for an unverified event or travel fee.
+Christian confirmed the rental terms on Dec 30, 2026 at 3:57 PM Pacific. Agreement version `2026-12-30-confirmed-v2` incorporates that reply and the approved attachment, preserving Nationwide's second host. Payment and email features remain fenced from production.
 
-## Test path
+## Owner walkthrough
 
-- Use a separate disposable Supabase project (not the storefront project), apply
-  `20261230234000_event_booking_foundation.sql` and `20261230234500_event_booking_dispatch.sql` there, and set the
-  EVENT_BOOKING_TEST_* variables in .env.example. Never use live Stripe credentials.
-  Explicitly set EVENT_BOOKING_SANDBOX=true in local/preview only. Production
-  refuses the route even if the flag is true.
-- Open /admin/event-booking-test as a verified site admin. Create an invented
-  event at least 17 calendar days away, with explicitly approved travel pricing.
-  The database conservatively permits one active quote per date. The token is
-  shown privately and stored only as its digest. Use /events/booking-test with
-  the token, synthetic printed name, typed signature and LA calendar date.
-- Confirm the agreement and separately authorize future balance and hold before
-  entering test Checkout. The quote prices, date, agreement version and terms
-  are generated server-side. Checkout is test-only and creates a test customer
-  with future-use consent; the signed agreement is immutable.
-- Configure a separate Stripe test webhook at /api/event-booking-test/webhook.
-  Only authenticated, matching test deposit payments record a paid booking. The
-  product webhook excludes event deposits. The database stores the paid state,
-  one confirmation intent (including the exact agreement) and one D-17 balance
-  reminder intent, except if the reminder date already passed. No customer mail is sent. By default the worker records explicitly simulated notice receipts. Optionally set EVENT_BOOKING_TEST_EMAIL_TRANSPORT=resend with a separate EVENT_BOOKING_TEST_RESEND_KEY to use Resend’s documented test receiver delivered@resend.dev only (https://resend.com/docs/dashboard/emails/send-test-emails). The provider test copy uses synthetic signed names; no actual client signature or address is transmitted. These sends count against the test account quota; not run here.
-- The owner can call POST /api/admin/event-booking-test/dispatch with
-  {"bookingId":"<test quote UUID>","execute":false} for a dry-run of due intents.
-  Explicit sandbox flag EVENT_BOOKING_TEST_DISPATCH=true and execute:true allow
-  a manual test-only dispatcher invocation (never schedule it). It verifies the
-  original test deposit/customer/payment method, generates a separate test
-  PaymentIntent for the exact due balance, or a manual-capture test authorization
-  for the refundable hold. It uses stable per-booking/purpose idempotency keys,
-  checks authorization amount, status and capture_before, and records a hold
-  notice only after verified authorization. No capture, release or client email.
-  Dates are exact LA calendar dates; canceled/rescheduled or short-notice cases
-  require manual review, no late automatic charges. Reminder/balance claims are
-  prerequisites for later operations. In-flight claims, provider declines and
-  indeterminate outcomes are intentionally never retried automatically. Inspect
-  exact test provider records before any recovery. Test payment adapters have
-  not been used against real test keys; mocked adapters and database tests only.
-- A successful browser redirect is not payment proof. Check the webhook state.
-  Expired/signed quotes require manual reconciliation. Never reuse an ambiguous
-  checkout, and no unverified automatic retries.
+- On the PR preview only, open `/events/booking-review`. This is a fictional wedding quote with two extra cameras, prints and accident waiver. No credentials, external writes, payment details or real names required. Use the example name, type the same signature, accept both boxes and simulate initial payment. This is a UI walkthrough, not Stripe payment evidence.
+- The existing public availability inquiry is unaffected on production. Both `/events/booking-review` and all booking-test endpoints are disabled on production.
+- For actual test provider integration, configure a dedicated disposable Supabase project and Stripe test-mode credentials using the EVENT_BOOKING_TEST_* variables. Apply the four event booking migrations (foundation, dispatch, confirmed terms and settlement) only to that disposable project. Use the separate test webhook. Test email defaults to simulation; explicit separate Resend test key sends only to delivered@resend.dev. Do not populate real client details.
+- Admin creates a synthetic approved quote with named client, event date/time, venue/address, count contact, coverage, extras and approved travel. Capacity is conservatively one active event per date. The quote token remains out of URLs and logs. Checkout requires current immutable signature, date, agreement and explicit future-card consent; optional promotional use opt-out is archived. Signed confirmation copy is generated only after matching confirmed test payment.
+- Under 14 calendar days, initial payment is the full price; contractual deposit remains 50% for cancellation/late-refund caps. D14–16: reminder due immediately at confirmed booking. D14 balance charge cannot run before the confirmed reminder. D17+ normal D−17 reminder. Same-day events require manual review; delayed payments after the balance due date are fenced. No balance for fully paid bookings; D−1 hold still due.
+- Admin `POST /api/admin/event-booking-test/dispatch` with bookingId and execute:false previews due intents. Explicit `EVENT_BOOKING_TEST_DISPATCH=true` plus execute:true allows test-only actions. Provider receipt identity is checked. Unique claim and idempotency key prevent replay; failed/in-flight/indeterminate actions require reconciliation. No cron is installed.
 
-## Before launch (explicit decisions and verification)
+## Test settlements
 
-1. Confirm final agreement wording with Christian. The attached pack was draft:
-   short-notice/full payment, 7-business-day refunds, post-event charge/inspection,
-   photo promotion, liability and multi-camera/fallback hold terms need explicit
-   agreement. Clarify whether late gallery compensation is money back or credit.
-   Provide event start/end, venue/address and client/contact details on actual
-   quote; approve travel and verified calendar availability, including capacity,
-   short-notice and changed/cancelled dates.
-2. Run a real test-key checkout on a separate project with a synthetic booking,
-   inspect customer/PaymentMethod and original signed copy; prove payment and
-   outbox retries and expiration/release paths. This branch uses mocks plus an
-   isolated PostgreSQL for automated tests, not actual Stripe sandbox credentials.
-3. Balance: exercise the distinct off-session test PaymentIntent and durable booking/purpose identity with real test credentials; check actual payment intent status.
-   SCA or failure requires explicit client recovery, not blind retries.
-4. Hold: separate manual-capture PaymentIntent, $250, check actual authorization
-   expiry/capture_before (network limits can be shorter than business-day terms).
-   No hold notice until verified authorized. Release unused hold promptly after
-   camera count and before expiry; card issuer controls release visibility. No
-   automatic capture/fallback charge or multi-camera deduction; review separately.
-5. Exercise the test receiver adapter, then add separately approved production-recipient delivery and retry/reconciliation against a dedicated test inbox.
-   Send confirmation copy only after paid deposit and include signed agreement;
-   schedule D-17 reminder with amount/date, and hold notice after authorization.
-   Use synthetic inbox only until explicit production approval. Prove duplicate
-   webhook and retry sends exactly once, expiry and day-boundary behavior.
-6. Test cancellation, date moves, gallery delivery and refund mechanics; enable
-   only after explicit final authorization and operational review. Do not enable
-   actual customer charge/hold/email schedules or release a public payment CTA
-   from this sandbox. Confirm the public privacy/terms text first.
+Use `POST /api/admin/event-booking-test/settle` with a synthetic bookingId, execute:false to preview and execute:true only if the test dispatch flag is set. Supported kinds:
+
+- gallery: optional deliveredDate (ISO calendar date). Uses event + one day as deadline; cumulative $50/day monetary refunds, capped at the contractual deposit and reduced by prior verified refunds. Allocates to original test PaymentIntents only.
+- cancel: providerCancelled boolean. Calculates the approved 30/14-day tiers, releases/refunds the hold if present, fences future dispatch and processes remaining event payment refunds. A client date move or cancellation after the event is manual review.
+- camera: countedAt (ISO timestamp) and items (synthetic unique camera labels, missing/normal_wear/accidental/other_damage, optional repairCents). Computes $250 per missing camera and capped repair costs, with waiver for accidental damage only. Sends a synthetic itemization before test capture/refund/additional collection. A single reviewed inspection operation within seven days is allowed; additional discovered damage requires manual reconciliation.
+- fallback: unsupportedConfirmed:true only after operator verifies the original test authorization is canceled, amount received and capturable are both zero, and booking consent exists. A decline or unknown outcome never automatically triggers a second payment. Test fallback creates a separate refundable $250 payment and simulated notice.
+- release: countedAt (optional). With a verified count or impending authorization expiry, cancel unused authorized amount or refund verified fallback. Preview shows deadline when count supplied, earlier of three business days and actual authorization expiry minus five minutes. No automatic scheduler. Count and hold expiry need an owner-operated job until production scheduling is signed off.
+
+The immutable operation key, ledger count and row lock block concurrent stale plans. Any indeterminate provider operation fences future operations until reviewed. Do not reset claims automatically. Settlement route verifies matched booking, original payment, saved customer and test provider identity; no live charges, emails or real gallery actions. No production migrations are applied.
+
+## Launch gates not yet met
+
+1. Christian reviews the protected preview; confirm actual capacity, quote/contact details, actual event date moves, written promotional opt-out handling and multi-stage inspection workflow. His request for a link is not permission to send without Kov's approval.
+2. Run actual Stripe test Checkout/webhook, off-session charge/SCA, hold expiry/cancel/capture, unsupported hold fallback, additional itemized charges and original-method refunds with isolated provider credentials. Verify charge/refund status and duplicated requests against provider records. Mocked adapters and PostgreSQL tests are not provider evidence.
+3. Wire verified gallery delivery timestamps and reliable scheduler/outbox with holiday/timezone behavior, D14 notice-before-charge, timely release before capture_before, seven-business-day refund initiation, reconciliation and failure notifications. Avoid charging after cancellation, external payment or unresolved provider outcome. Run a dedicated test inbox verification. No actual gallery-photo use permission is inferred.
+4. Verify owner booking management and client recovery, opt-out and date changes; re-review legal/privacy terms with owner. Real billing, public checkout, live notifications, provider secrets, production migrations and launch require Kov's separate approval.

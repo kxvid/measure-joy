@@ -16,13 +16,13 @@ function fixture(){
   };
   return {claims,calls,queued,ledger,adapters,setPayment(p){paymentOverride=p;}};
 }
-test("due dates exact; cancellation, reschedule and short notice blocked",()=>{
+test("due dates exact; cancellation and reschedule blocked",()=>{
   for(const [date,purpose] of [["2027-01-16","balance_reminder"],["2027-01-19","balance_charge"],["2027-02-01","camera_hold"]])
     assert.deepEqual(dueIntents(booking,date).map(x=>x.purpose),["confirmation",purpose]);
   assert.deepEqual(dueIntents(booking,"2027-01-20").map(x=>x.purpose),["confirmation"]);
   assert.deepEqual(dueIntents({...booking,state:"cancelled"},"2027-01-19"),[]);
   assert.deepEqual(dueIntents({...booking,state:"reschedule_review"},"2027-01-19"),[]);
-  assert.deepEqual(dueIntents({...booking,paidDate:"2027-01-17"},"2027-01-19").map(i=>i.purpose),["confirmation"]);
+  assert.deepEqual(dueIntents({...booking,paidDate:"2027-01-17"},"2027-01-19").map(i=>i.purpose),["confirmation","balance_charge"]);
   assert.deepEqual(dueIntents(booking,"2027-02-01",true).map(x=>x.purpose),["confirmation","camera_hold","hold_placed"]);
 });
 test("duplicate/concurrent worker only dispatches each stable intent once",async()=>{
@@ -68,4 +68,11 @@ test("test notice adapter never accepts customer recipients; explicit key and mo
     await assert.rejects(makeLoader(overrides,other)("lib/event-booking-test-email.ts").sendBookingTestEmail(intent,key,"Synthetic balance notice"));
   }
   assert.equal(calls.length,1);
+});
+
+test("immediate reminder precedes a same-day balance and fully paid booking still receives hold",()=>{
+  const near={...booking,paidDate:"2027-01-19",balanceReminderDate:"2027-01-19"};
+  assert.deepEqual(dueIntents(near,"2027-01-19").map(i=>i.purpose),["confirmation","balance_reminder","balance_charge"]);
+  assert.deepEqual(dueIntents({...near,paidDate:"2027-01-20",balanceCents:0,balanceReminderDate:null},"2027-02-01").map(i=>i.purpose),["confirmation","camera_hold"]);
+  assert.deepEqual(dueIntents({...near,paidDate:"2027-01-20"},"2027-02-01").map(i=>i.purpose),["confirmation"]);
 });

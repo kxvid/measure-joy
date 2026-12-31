@@ -5,7 +5,7 @@ export type BookingSchedule = {
   state: "approved" | "signed" | "paid" | "expired" | "cancelled" | "reschedule_review";
   eventDate: string;
   balanceDate: string;
-  balanceReminderDate: string;
+  balanceReminderDate: string | null;
   holdDate: string;
   balanceCents: number;
   holdCents: number;
@@ -29,10 +29,11 @@ export function dueIntents(booking: BookingSchedule, today: string, authorizedHo
   const intent=(purpose:Purpose,due:string,amount?:number):Intent=>({bookingId:booking.id,purpose,due,...(amount===undefined?{}:{amount})});
   const due:Intent[]=[];
   if(today>=booking.paidDate)due.push(intent("confirmation",booking.paidDate));
-  if(booking.paidDate > booking.balanceReminderDate) return due;
+  if(booking.balanceCents>0 && booking.paidDate>booking.balanceDate) return due;
+  const reminderDate=booking.balanceReminderDate && booking.paidDate>booking.balanceReminderDate ? booking.paidDate : booking.balanceReminderDate;
   // A late reminder/charge/hold requires manual reconciliation; never shift the
   // customer's promised dates or charge after cancellation/rescheduling.
-  if(booking.balanceCents>0&&today===booking.balanceReminderDate)due.push(intent("balance_reminder",today));
+  if(booking.balanceCents>0&&today===reminderDate)due.push(intent("balance_reminder",today));
   if(booking.balanceCents>0&&today===booking.balanceDate)due.push(intent("balance_charge",today,booking.balanceCents));
   if(today===booking.holdDate) {
     due.push(intent("camera_hold",today,booking.holdCents));
