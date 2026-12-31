@@ -27,6 +27,6 @@ execFileSync(psql, [...args, '-f', resolve(__dirname, '../../supabase/migrations
   stdio: 'inherit',
 })
 
-for (const migration of ['20261220011947_private_event_galleries.sql', '20261230233000_sample_gallery_retention.sql']) {
+for (const migration of ['20261220011947_private_event_galleries.sql', '20261230233000_sample_gallery_retention.sql', '20261230234000_event_booking_foundation.sql', '20261230234500_event_booking_dispatch.sql', '20261230235000_event_booking_confirmed_terms.sql', '20261230235500_event_booking_settlement.sql']) {
   execFileSync(psql, [...args, '-f', resolve(__dirname, '../../supabase/migrations', migration)], { stdio: 'inherit' })
 }

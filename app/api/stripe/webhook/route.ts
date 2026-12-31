@@ -14,7 +14,7 @@ import { confirmationAction, fulfillInventory, releaseExpiredCheckout } from "@/
 async function fulfillCheckout(stripe: Stripe, sessionId: string) {
   // Retrieve fresh metadata rather than relying on a possibly retried event.
   const session = await stripe.checkout.sessions.retrieve(sessionId);
-  if (!isPaidSession(session)) return;
+  if (!isPaidSession(session) || session.metadata?.booking_purpose === "event_deposit") return;
   const lineItems: Stripe.LineItem[] = [];
   let startingAfter: string | undefined;
   do {
@@ -102,6 +102,7 @@ export async function POST(req: Request) {
     }
     if (event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") {
       const session = await stripe.checkout.sessions.retrieve((event.data.object as Stripe.Checkout.Session).id);
+      if (session.metadata?.booking_purpose === "event_deposit") return NextResponse.json({ received: true });
       if (isPaidSession(session)) await fulfillCheckout(stripe, session.id);
       else await releaseExpiredCheckout(stripe, session, event.type === "checkout.session.async_payment_failed");
     }

@@ -17,10 +17,10 @@ test("event FAQs render the eight approved questions with their answers", () => 
     ["How long do you stay?", "Up to 4 hours. An extra hour is $125."],
     ["When do we get our photos?", "The full gallery is ready the next day."],
     ["How do we book?", "A 50% deposit holds your date. The balance is due 14 days before the event."],
-    ["What if a camera breaks or gets lost?", "Normal wear and small drops are covered. A lost camera is $250."],
+    ["What if a camera breaks or gets lost?", "Normal wear and small drops are covered. Each lost camera is $250."],
     ["Can we get prints?", "Yes. $150 for up to 100 prints."],
     ["Do you travel?", "Yes. Travel past 30 miles is quoted per event."],
-    ["What if the gallery is late?", "You get $50 back for each day late, up to the deposit."],
+    ["What if the gallery is late?", "You get $50 refunded to your original payment method for each day late, up to the deposit."],
   ];
   for (const [question, answer] of expected) {
     assert.ok(answers.get(question)?.includes(`<p>${answer}</p>`), question);

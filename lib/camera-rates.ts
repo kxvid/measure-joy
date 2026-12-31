@@ -37,7 +37,7 @@ export function eventEstimate(rate: EventRate, extraHours: number, addPrints = f
     ...(damageWaiver ? [`Damage waiver: ${dollars(damageWaiverFee)} (accidental damage only; not missing cameras)`] : []),
     `Estimated event fee: ${dollars(total)}`,
     `50% deposit: ${dollars(deposit)}. Balance due 14 days before the event: ${dollars(total - deposit)}.`,
-    "Confirm short-notice booking payment details with Christian.",
+    "Bookings less than 14 days out are paid in full at booking; confirm availability with Christian.",
     `Separate refundable camera hold: ${dollars(eventCameraHold)} the day before the event.`,
     travel,
     "", "Event date and start time: ", "Venue and city: ", "Event type and guest count: ",
